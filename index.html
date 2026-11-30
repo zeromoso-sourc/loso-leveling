@@ -475,14 +475,44 @@
     .system-window {
       top: 50% !important; left: 50% !important; right: auto !important;
       transform: translate(-50%, -50%);
-      width: min(300px, 68vw) !important; max-width: 68vw !important;
-      max-height: 48dvh !important;
+      width: min(358px, 84vw) !important; max-width: 84vw !important;
+      max-height: 58dvh !important;
     }
     .sys-win-header { padding: 6px 10px !important; }
     .sys-win-title { font-size: 11px !important; }
     .gold-badge { font-size: 10px !important; padding: 2px 7px !important; }
-    .sys-tab-btn { font-size: 9.5px !important; padding: 6px 2px !important; }
-    .sys-tab-content { padding: 8px 10px !important; gap: 6px !important; flex: 1; max-height: 39dvh !important; font-size: 10px; }
+    .sys-tab-btn { font-size: 9px !important; padding: 6px 2px !important; }
+    .sys-tab-content { padding: 8px 10px !important; gap: 6px !important; flex: 1; max-height: 48dvh !important; font-size: 10px; }
+    .ro-eq-grid {
+      display: grid; grid-template-columns: 1fr 94px 1fr; gap: 4px;
+      padding: 6px; background: rgba(12, 8, 30, 0.82);
+      border: 1.5px solid rgba(180, 235, 255, 0.75);
+      box-shadow: 0 0 14px rgba(0, 229, 255, 0.35), inset 0 0 12px rgba(179, 136, 255, 0.25);
+      align-items: stretch;
+    }
+    .ro-eq-col { display: flex; flex-direction: column; justify-content: space-between; gap: 3px; min-width: 0; }
+    .ro-eq-slot {
+      display: flex; align-items: center; gap: 4px; height: 28px;
+      border-bottom: 1px solid rgba(0, 229, 255, 0.35); padding: 1px 2px;
+      position: relative; min-width: 0;
+    }
+    .ro-eq-slot.right { justify-content: flex-end; text-align: right; }
+    .ro-eq-oval {
+      width: 28px; height: 20px; border-radius: 50%; flex-shrink: 0;
+      background: radial-gradient(ellipse at 50% 50%, rgba(0, 229, 255, 0.22), rgba(40, 28, 78, 0.85));
+      border: 1px solid rgba(165, 230, 255, 0.55);
+      box-shadow: inset 0 0 6px rgba(0, 229, 255, 0.35);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .ro-eq-oval.filled { border-color: var(--gold); box-shadow: 0 0 8px rgba(255, 213, 79, 0.6), inset 0 0 6px rgba(0, 229, 255, 0.4); }
+    .ro-eq-txt { font-size: 8.5px; color: rgba(180, 220, 255, 0.45); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ro-eq-txt.active { color: #ffffff; font-weight: 800; text-shadow: 0 0 6px #00e5ff; }
+    .ro-eq-center {
+      background: repeating-linear-gradient(0deg, rgba(20, 14, 48, 0.85) 0px, rgba(20, 14, 48, 0.85) 3px, rgba(36, 22, 78, 0.85) 3px, rgba(36, 22, 78, 0.85) 6px);
+      border-left: 1px solid rgba(0, 229, 255, 0.4); border-right: 1px solid rgba(0, 229, 255, 0.4);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      position: relative; padding: 2px;
+    }
     .stat-row, .weapon-card, .shadow-card { padding: 5px 8px !important; }
     .stat-code, .weapon-name, .shadow-title { font-size: 11px !important; }
     .combat-log { height: 42px !important; padding: 4px 8px !important; font-size: 9.5px !important; }
@@ -1736,9 +1766,10 @@
           </div>
         </div>
 
-        <div class="sys-tabs" role="tablist">
-          <button class="sys-tab-btn active" data-tab="statusTab" role="tab">STATUS (สเตตัส)</button>
-          <button class="sys-tab-btn" data-tab="shadowTab" role="tab">SHADOWS (<span id="tabShadowCount">0</span>)</button>
+        <div class="sys-tabs" role="tablist" style="grid-template-columns:repeat(5,1fr);">
+          <button class="sys-tab-btn active" data-tab="statusTab" role="tab">STATUS</button>
+          <button class="sys-tab-btn" data-tab="paperdollTab" role="tab">🛡️ สวมใส่</button>
+          <button class="sys-tab-btn" data-tab="shadowTab" role="tab">SHADOW (<span id="tabShadowCount">0</span>)</button>
           <button class="sys-tab-btn" data-tab="shopTab" role="tab">🎒 BAG (<span id="bagCountBadge">0</span>)</button>
           <button class="sys-tab-btn" data-tab="assetStudioTab" role="tab">⚙️ ตั้งค่า</button>
         </div>
@@ -1874,56 +1905,211 @@
           </div>
         </div>
 
-        <!-- TAB: RO WEAPON SLOT & 5-FRAME SPRITE SHEET -->
-        <div class="sys-tab-content" id="paperdollTab">
-          <!-- RO WEAPON EQUIP WINDOW (WEAPON ONLY) -->
-          <div style="padding:10px;background:radial-gradient(circle at 50% 45%, rgba(0,229,255,0.16), rgba(5,11,24,0.95));border:1.5px solid rgba(0,229,255,0.4);border-radius:10px;display:flex;flex-direction:column;gap:8px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <strong style="font-size:12px;color:var(--sys-cyan);">🗡️ RO WEAPON EQUIP (ระบบสวมใส่อาวุธ 5 เฟรม)</strong>
-              <span style="font-size:10px;color:var(--gold);">เปลี่ยนอาวุธแล้วแสดงผลบนตัวละครทันที</span>
+        <!-- TAB: RO EQUIPMENT & SKIN WINDOW (MATCHING REF ส่วมใส่ 3 OK.jpg + SOLO LEVELING HOLOGRAM STYLE) -->
+        <div class="sys-tab-content" id="paperdollTab" style="padding:6px 8px !important;">
+          <div class="sl-inv-wrap">
+            <div style="text-align:center;">
+              <span id="eqWinHeaderTitle" style="display:inline-block;border:1px solid rgba(255,255,255,0.55);padding:2px 18px;font-size:11px;font-weight:900;letter-spacing:2px;color:#fff;text-shadow:0 0 8px #00e5ff, 0 0 14px #d500f9;background:rgba(213,0,249,0.1);">
+                ไอเท็มที่สวมใส่
+              </span>
             </div>
 
-            <div style="display:grid;grid-template-columns:108px 1fr;gap:10px;align-items:center;">
-              <!-- LEFT: LIVE 5-FRAME CHARACTER PEDESTAL -->
-              <div class="paperdoll-preview-box" style="padding:8px 4px;">
-                <canvas id="paperdollPreviewCanvas" width="92" height="92"></canvas>
-                <span style="font-size:9px;color:var(--shadow-purple);font-weight:800;text-align:center;">LIVE 5-FRAME WEAPON</span>
+            <div style="display:flex;justify-content:space-between;align-items:flex-end;">
+              <div class="sl-inv-subtabs">
+                <span class="sl-inv-subtab active" id="eqSubTabEquip" style="width:auto;padding:0 10px;font-size:9.5px;font-weight:800;cursor:pointer;">equipment</span>
+                <span class="sl-inv-subtab" id="eqSubTabSkin" style="width:auto;padding:0 12px;font-size:9.5px;font-weight:800;cursor:pointer;" title="เปลี่ยนสกินตัวละคร (Character Skin)">Skin</span>
               </div>
+              <span id="eqTopHintTxt" style="font-size:8.5px;color:#e0f2fe;font-weight:800;padding-bottom:2px;">คลิกช่องอาวุธเพื่อสลับสวมใส่</span>
+            </div>
 
-              <!-- RIGHT: WEAPON SLOT ONLY -->
-              <div style="display:flex;flex-direction:column;gap:8px;">
-                <div class="layer-ctrl-row" style="flex-direction:column;align-items:stretch;padding:8px 10px;gap:6px;border-color:rgba(179,136,255,0.6);">
-                  <div style="display:flex;align-items:center;gap:6px;">
-                    <img id="cleaverIconImg" src="data:image/png;base64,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" alt="Shadow Goblin Cleaver Icon" style="width:24px;height:24px;object-fit:contain;image-rendering:pixelated;">
-                    <div>
-                      <span class="layer-label">🗡️ อาวุธที่สวมใส่ (Equipped Weapon)</span>
-                      <span class="layer-val-name" id="lblEquipWeapon" style="font-size:12px;color:var(--gold);">✊ มือเปล่า (Bare Fists)</span>
+            <!-- VIEW 1: EQUIPMENT SLOTS (3-COLUMN RO GRID) -->
+            <div id="roEqViewBox" style="display:flex;flex-direction:column;gap:6px;">
+              <div class="ro-eq-grid">
+                <div class="ro-eq-col">
+                  <div class="ro-eq-slot">
+                    <div class="ro-eq-oval"></div>
+                    <span class="ro-eq-txt">head</span>
+                  </div>
+                  <div class="ro-eq-slot">
+                    <div class="ro-eq-oval"></div>
+                    <span class="ro-eq-txt">head</span>
+                  </div>
+                  <div class="ro-eq-slot" onclick="document.getElementById('equipWeaponNextBtn').click()" style="cursor:pointer;" title="คลิกเพื่อสลับอาวุธมือขวา">
+                    <div class="ro-eq-oval" id="roEqRHandOval">
+                      <img id="cleaverIconImg" src="data:image/png;base64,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" alt="Shadow Goblin Cleaver Icon" style="width:18px;height:18px;object-fit:contain;image-rendering:pixelated;display:none;">
+                    </div>
+                    <span class="ro-eq-txt" id="roEqRHandTxt">r.hand</span>
+                  </div>
+                  <div class="ro-eq-slot">
+                    <div class="ro-eq-oval"></div>
+                    <span class="ro-eq-txt">robe</span>
+                  </div>
+                  <div class="ro-eq-slot">
+                    <div class="ro-eq-oval"></div>
+                    <span class="ro-eq-txt">accessory</span>
+                  </div>
+                </div>
+
+                <div class="ro-eq-center">
+                  <span id="roEqCenterTag" style="position:absolute;top:22px;font-size:8.5px;font-weight:900;color:#fff;text-shadow:0 0 5px #000, 0 0 8px #00e5ff;z-index:2;pointer-events:none;text-align:center;display:none;"></span>
+                  <canvas id="paperdollPreviewCanvas" width="92" height="92" style="width:86px;height:86px;image-rendering:pixelated;"></canvas>
+                </div>
+
+                <div class="ro-eq-col">
+                  <div class="ro-eq-slot right">
+                    <span class="ro-eq-txt">head</span>
+                    <div class="ro-eq-oval"></div>
+                  </div>
+                  <div class="ro-eq-slot right">
+                    <span class="ro-eq-txt">Body</span>
+                    <div class="ro-eq-oval"></div>
+                  </div>
+                  <div class="ro-eq-slot right" onclick="document.getElementById('equipWeaponPrevBtn').click()" style="cursor:pointer;" title="คลิกเพื่อสลับอาวุธมือซ้าย">
+                    <span class="ro-eq-txt" id="roEqLHandTxt">l.hand</span>
+                    <div class="ro-eq-oval" id="roEqLHandOval">
+                      <img id="roEqLHandImg" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAL4UlEQVR42u1bLXDy7BKtQERERERERCAiIiIiIhCICAQCgYiIiIiIQCAQCAQCUYFAIBAVCAQCgUAgEAgEAoFAIBAIBKICUVGB6MzesxtK3359vztXtfS2mXmGUP6yZ3fPnt0nvbv7PX6P3+P3+D1u95iNd/SjAZhP9lTJbWlwf/i5QLRqR6rkt1QrYBU3Pw+IanQg32pT0W5TAYsjgtdk+DE9xv0tLebfLG3Gq+f/esGV8p48K6BqYUQVf8DvpWJtTlGwpwRAvAOr8M0ipDM+Unv8KBe9WbzP8357S9NR6k1DcyhzZ5Cl+1Rym5S3Y/KciIKHMzUa6ed6zS1V/W8GQNB9onInjYBQnby7+Hop9W6C/DdUGwDoWCY5ZhmrRHkrwXOF7GKN4sKOZpMDuGJDy9nxe4EQllIvN0sLYhAO2xPtt08I9w3dx1sqw8u6auE9BgzmR51UxRIAfLtKYa5Dhlum4fxRyLLqb2nY3d8OCDV48rg//+sFxbXUY73KiuLsgmajDS1mO/FmlPBrGUSASxnFJs2ukKK4kg666lyjgbmhVmvI9zAAjXB7+1Ewm+5o//hGgFV3SaGepgEDELWfKFcZk20USNXyZFbX5B3OlK2tKaN6EglFt34FwTELVB09U1zaUzO6IQCmUHO91oFib0WJt6YIKy7uqN95K1ehMqbEXlKrPEcuo8zBi0HvmZxig7J6njSvRd7TC03PL+QenkmF0RlJCYO8bCAgFJ06mbpL5d4jqsONkOFiiospbimyFxTAyMiYUahMaL95fG88LjgyZ5QgBWIYH4MXFM0U1mcjVb1AFkD0AYLV3JOClFC0nPACA3RNhUKf/Dq+p3QjHNBtwHhnSTG8G1sLahXn70tdc4GIWFFUSwksgtoLO09UaCwR+sWrl5n9FaSBUR6Q8goKUsM0AlLwWklSoURljpRSkwKkz00AEHFeq2MxjiNg1F29uzB+LakchfBCgJDUURYR+oqiXQzX5VGYPxtdq4CQYKELAIrynFfOislFJBiaTUHn+UYA0Gfw/iI1ECVutT5+AIDBSZKDeL788ETZbEEY/tVwBeyvOlWcm6nxikOqHZF2qQavgOSsSKLAh0hyC83bAIDzm42Pq0cKYOx6/TE0OTVY7AR98RryPn/1fCbjkNE9AQTrygV6PL8Yrl5ThEHwrFC4IM73SINwugkAetWlEF8EAJjZh72P5BSiw4umT+REbSq7DXjWvnjVQsmbkJKxsbKkJzOkQekPXkhThHUCL1NzJQJiv4cIsm+nDAbKCAAcoNufxdNc419f4+dhU2o2lB1CGDmtKrYYpyHM9agL4y0yggG8mntnvApQDOgBJr4ERif+g6RBlO+SbX8hALP5X7ysTZHfECnRQXI+tmdURXnkPsBAyLOcZe/ZRkkMy8Boa3QiVfUpG8Lz2nvjdZRB/oyXDS8iKF2sCarFEbmu+zUADKdHms4/Tm+4AiR+mudJfkcJgAjrj5TvDlMhA8NtaHsH5UwAuMtSbnYiw7sHCO67aqCD/EpIldRoFkA1KjgVWXzOWuBLACg3nym6T8vP/B9RkAIAebs6i0hhIIrDKQirC+PL8Hy62CgVOc9kV9pA8an5d0SngQwrhYGUu1T4DMhO0A0eXijCCvonCnKtzwcgCQ407L+VuH777fyhvREhJACszxQuzpRrdpGvoRhiocRZToNsDmdwgGEG5HZWadhnzAsAWXyfBi/XxHAXi8WPW2tRMD4LoCymeOXdNjjA+VwAQnV6/cF2dU+t+A+dj/yvwPigf069tNwjf9uS75L3tRVZEgHp88JoS1k8N3SAoZfkUdeKFHptvC93YXqIIB9/GzzL98ZIq8nwCwan3LwE2oTGvfX1x9nY5h8A8OtxfBTv55ptESqcx1zunNEZnk85wIHni4MVldAMZZtL0v2GLC1fw2eS6xAkAC/kWz14/lkAmIz31KnvqF7e0gP6hIfa6nOAWIz2VIV2H9TX736wUtjRHKVuudjRoAPGL8Ljy7N4ng1hXS9l7AKAGA+Zm2tPQYQ1eLuAkpeKoayWjsC4MWLGZ/Iz3BwFaHvL3WeqlndSTURN5tLH2fiTOsHQmFKgTz78GAueRrCToUQUog3ewvOtDsjpXhqXq7aHpA3wmg2jSisIoYuXVRE+pgDF/T5rhAjvK4+35N8/UHl4FuncqqRRllizdKYIgBfTTzK+nptJd/fPOR63tBV4hMscNzVMeP5gKqUuVW0avJqDgRoAcCnav5DfXSMNKtdantVzSBGbSl5TvJ7lHh/RxCEvJNo4CaGyt7tVRNvoC2aAIfJahhbamLqVxZuyc9cUlfcSolyacp2BlKp0pncH472LzDVJ96ryHjsbp8YjFfg94nEuj9LYVFNhU29RGUwfos2tIO0OuydqV75w/i/EhvDmi2mUFjRorSgJ9zLDC9uoxfB8HuHK5Yq9rimQrZpzCW0oueI9FWaPYPuAbLD8q/dZ05eR8wwGl7woD4UYVSjenFMlWQLBhv9u+GT5SXMA7uw4zEXZIRyvKg/nIcI0mK4lf1nHp15VxOsCBggvOZzJsiopARqBGK8pJkh1CKPb0ttXcG4FkUQJe58jjsP+9Ro2G0RD8U1wBUiNzxM+FlIARBcjh4PJsxjPTB8tnynnxTAgkA7udVjBhkvYlzpUWJ5Il1wvXERNICD5TgoIy1nu6PKtLoWbF4pBeDHSatB7P+jst94IL2ieaLM7fbL4AeFxKYqQjzGWFcQwWpWcV+F5Bd2bAgGTLpQ25LrIWyOQNJBZHgzm1OBOjttZVoYhqoXueEKQUeNRPN/vfJzy1v1UfE0R9uXG6fP5gAeZhueLpC17DbC6DqESi+fNeE4qzlVEguZEZOQSio8vpMk0N+WBrJbHe3XkelWaGm5lq8UB+e0+yt5b2HO1ibKj93uA+TU1CrMrAJv9J4/AdutH4YB0EOFJrvNcnsPdKPbgfY803UdPn1w0vS0AcJv72twwUDy9eSXAELmvu56kFQPAlSTsPlFkzmW/IFBHkLtrCs0pnk9pMk29Pph+QRms2HNKYtHeQl4sXngunxIeRA6Mt/qP5B/PZEZzASS3fBGgXgFgYcQpwKyf+H3KNztifJn1PRocPg/nZxDfLt0Sz18WzpmEv3TKU88vKWIhBPLRsq7kL7eqHM6KopJR6FD59ELL8wvlYQgzvz04XSKAFV7tWvu5j7fKEYWrVOTwdjj3E2H9lHZ6ACRqndI5AusMY3Ib467YQotrr+UC2fMsdngPz7cryPUi2fNnKgEEM5zK1pZV2wkADl5zpQEqUg0ix4mrUkW4h2DDxXgoTNH2l7/xb7HXOQ1uan+v3+cShYU+nCNBRTrwXp5l5Elzq8jpOmk85sqWofxwDv3/Or7mltar34uX2bs8Po+Q6736gh4aSxq3t9SJU8O7tTe1Oeje4B0gbIBjhhLerPps1PjA66QCiHd1EfLMDencjtl+iMrgS/TEKHX8+cH939vY6iUK+JGF1s3u9rL3TW507rKIBEO0AI+7FDMdaL6yfVJ4kK6OPR9FR/Twfx9k1Io7UXo8bVrNT7RenG7XeL5TI60CilQEaXzQ1fF5yW3JnRy80cmTINUwIZ5eZPu7Xn7zaBNVpRl9w/sCs4YjI+p0M1OFGGpTUJyRaRSEGLn0cVublkyUvzla29GZWrU3HV9xp9/z9jdWctyymszylvOHN0Fq9yfK16dSItWMIxsYEhVmVgCISnuaDkF0yZIa/9g1/hZHJqNJPlta4bI99Y8cRusaxUeZ2/FWldzpgQhIdmht+6j5aKlDbUzDxje8+TFrOgh1CBju6OzcXw3g0hXz3SBNKMJoRFahQqXKksLaUaTsoL36rnd9ZoTMDCX3V8//efC0mD3NN0HIGAvMzlOk1Xz7PY23sh4V7JpMa23L+5+NGMLbr4unyd/S67x4uGkZPLbWf8ZNyw8PfTJ1T8ZbhpoXEuOJ7t1PObq9nnicb1aulYZkqj4ZhvFzABgMBgAARkPi8k4Oz/FM0/xZ9+yHYShzO16em/vZ/8Lye/wev8fv8Xv8Hv8/x38APv1S9J7oajsAAAAASUVORK5CYII=" alt="" style="width:18px;height:18px;object-fit:contain;image-rendering:pixelated;transform:scaleX(-1);display:none;">
                     </div>
                   </div>
-                  <div class="layer-nav-btns" style="justify-content:space-between;gap:6px;">
-                    <button type="button" class="sys-mini-btn" id="equipWeaponPrevBtn" style="flex:1;padding:4px 8px;">◀ อาวุธก่อนหน้า</button>
-                    <button type="button" class="sys-mini-btn" id="equipWeaponNextBtn" style="flex:1;padding:4px 8px;">อาวุธถัดไป ▶</button>
+                  <div class="ro-eq-slot right">
+                    <span class="ro-eq-txt">shoes</span>
+                    <div class="ro-eq-oval"></div>
+                  </div>
+                  <div class="ro-eq-slot right">
+                    <span class="ro-eq-txt">accessory</span>
+                    <div class="ro-eq-oval"></div>
                   </div>
                 </div>
               </div>
-            </div>
-            <!-- Hidden labels for compatibility -->
-            <span id="lblHeadgear" style="display:none;">None</span>
-            <span id="lblFacegear" style="display:none;">None</span>
-            <span id="lblHair" style="display:none;">Sung Jin-Woo Spiky Cut</span>
-            <span id="lblArmor" style="display:none;">None</span>
-            <span id="lblGarment" style="display:none;">None</span>
-            <span id="lblAccessory" style="display:none;">None</span>
-            <div id="hairDyeSwatches" style="display:none;"></div>
-            <button type="button" id="equipAccPrevBtn" style="display:none;"></button>
-            <button type="button" id="equipAccNextBtn" style="display:none;"></button>
-          </div>
 
-          <div class="spritesheet-strip-wrap">
-            <div style="display:flex;justify-content:space-between;font-size:10px;">
-              <strong style="color:var(--sys-cyan);">🎞️ Live 5-Frame Equipment Sprite Sheet:</strong>
-              <span style="color:var(--muted);">Idle • Walk1 • Walk2 • Slash1 • Slash2</span>
+              <div style="padding:5px 8px;background:rgba(8,6,22,0.9);border:1px solid rgba(0,229,255,0.45);border-radius:5px;display:flex;align-items:center;justify-content:space-between;gap:5px;">
+                <div style="min-width:0;flex:1;">
+                  <span style="font-size:8px;color:var(--muted);display:block;">🗡️ อาวุธที่สวมใส่ (Equipped Weapon)</span>
+                  <span class="layer-val-name" id="lblEquipWeapon" style="font-size:10px;color:var(--gold);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">✊ มือเปล่า (Bare Fists)</span>
+                </div>
+                <div style="display:flex;gap:4px;flex-shrink:0;">
+                  <button type="button" class="sys-mini-btn" id="equipWeaponPrevBtn" style="padding:3px 7px;font-size:9.5px;">◀</button>
+                  <button type="button" class="sys-mini-btn" id="equipWeaponNextBtn" style="padding:3px 7px;font-size:9.5px;">▶</button>
+                  <button type="button" class="shop-action-btn" onclick="document.querySelector('[data-tab=shopTab]').click()" style="padding:3px 7px;font-size:9px;">🎒 กระเป๋า</button>
+                </div>
+              </div>
             </div>
+
+            <!-- VIEW 2: SKIN SELECTOR (SWITCH CHARACTER SKIN) -->
+            <div id="roSkinViewBox" style="display:none;flex-direction:column;gap:6px;padding:6px;background:rgba(12,8,30,0.82);border:1.5px solid rgba(180,235,255,0.75);box-shadow:0 0 14px rgba(0,229,255,0.35);">
+              <div style="font-size:9.5px;color:#e0f2fe;font-weight:800;text-align:center;">
+                ✨ เลือกสกินตัวละครหลัก (Character Skin)
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+                <div class="ro-slot-card active" data-skin-choice="jinwoo" style="min-height:92px;padding:8px 6px;">
+                  <span class="slot-num-tag" style="color:var(--sys-cyan);">SKIN 01</span>
+                  <div style="font-size:24px;margin:2px 0;">🌑</div>
+                  <div class="slot-char-name">ซองจินอู</div>
+                  <div class="slot-char-sub">Shadow Monarch</div>
+                </div>
+                <div class="ro-slot-card" data-skin-choice="jinho" style="min-height:92px;padding:8px 6px;">
+                  <span class="slot-num-tag" style="color:var(--gold);">SKIN 02</span>
+                  <div style="font-size:24px;margin:2px 0;">🛡️</div>
+                  <div class="slot-char-name">ยูจินโฮ</div>
+                  <div class="slot-char-sub">Golden Tanker</div>
+                </div>
+              </div>
+              <div id="skinStatusText" style="font-size:9.5px;color:var(--hp-green);text-align:center;font-weight:800;padding:3px 0;">
+                ✅ กำลังใช้งานสกิน: ซองจินอู (Sung Jin-Woo)
+              </div>
+            </div>
+          </div>
+          <script>
+            (function(){
+              const lbl = document.getElementById('lblEquipWeapon');
+              const tabEq = document.getElementById('eqSubTabEquip');
+              const tabSk = document.getElementById('eqSubTabSkin');
+              const boxEq = document.getElementById('roEqViewBox');
+              const boxSk = document.getElementById('roSkinViewBox');
+              const hdrTxt = document.getElementById('eqWinHeaderTitle');
+              const hintTxt = document.getElementById('eqTopHintTxt');
+
+              if (tabEq && tabSk && boxEq && boxSk) {
+                tabEq.addEventListener('click', () => {
+                  tabEq.classList.add('active'); tabSk.classList.remove('active');
+                  boxEq.style.display = 'flex'; boxSk.style.display = 'none';
+                  if (hdrTxt) hdrTxt.textContent = 'ไอเท็มที่สวมใส่';
+                  if (hintTxt) hintTxt.textContent = 'คลิกช่องอาวุธเพื่อสลับสวมใส่';
+                });
+                tabSk.addEventListener('click', () => {
+                  tabSk.classList.add('active'); tabEq.classList.remove('active');
+                  boxSk.style.display = 'flex'; boxEq.style.display = 'none';
+                  if (hdrTxt) hdrTxt.textContent = 'สกินตัวละคร (SKIN)';
+                  if (hintTxt) hintTxt.textContent = 'คลิกเลือกเปลี่ยนตัวละครได้ทันที';
+                });
+              }
+
+              document.querySelectorAll('[data-skin-choice]').forEach(card => {
+                card.addEventListener('click', () => {
+                  const hId = card.getAttribute('data-skin-choice');
+                  const matchHeroBtn = document.querySelector(`#heroSelectGroup [data-select-hero="${hId}"]`);
+                  if (matchHeroBtn) matchHeroBtn.click();
+                  const prevBtn = document.getElementById('equipWeaponPrevBtn');
+                  const nextBtn = document.getElementById('equipWeaponNextBtn');
+                  if (prevBtn && nextBtn) { prevBtn.click(); nextBtn.click(); }
+                  document.querySelectorAll('[data-skin-choice]').forEach(c => {
+                    c.classList.toggle('active', c.getAttribute('data-skin-choice') === hId);
+                  });
+                  const st = document.getElementById('skinStatusText');
+                  if (st) st.textContent = hId === 'jinho' ? '✅ เปลี่ยนสกินเป็น: ยูจินโฮ (Yoo Jin-Ho)' : '✅ เปลี่ยนสกินเป็น: ซองจินอู (Sung Jin-Woo)';
+                });
+              });
+
+              if (!lbl || typeof MutationObserver === 'undefined') return;
+              const syncSlots = () => {
+                const full = lbl.textContent || 'มือเปล่า';
+                const isUnarmed = full.includes('มือเปล่า') || full.includes('Bare Fists');
+                const raw = full.replace(/^\[Rank [^\]]+\]\s*/, '');
+                const rEl = document.getElementById('roEqRHandTxt');
+                const lEl = document.getElementById('roEqLHandTxt');
+                const rOv = document.getElementById('roEqRHandOval');
+                const lOv = document.getElementById('roEqLHandOval');
+                const rIm = document.getElementById('cleaverIconImg');
+                const lIm = document.getElementById('roEqLHandImg');
+                const cTag = document.getElementById('roEqCenterTag');
+                const isDagger = full.includes('Kasaka') || full.includes('เขี้ยว') || full.includes('Dagger') || full.includes('Killer') || full.includes('Kamish');
+                const kIm = document.getElementById('kasakaIconImg');
+                const cImSrc = rIm ? (rIm.getAttribute('data-orig-src') || rIm.src) : '';
+                if (rIm && !rIm.getAttribute('data-orig-src')) rIm.setAttribute('data-orig-src', rIm.src);
+                const useSrc = (isDagger && kIm && kIm.src) ? kIm.src : cImSrc;
+
+                if (isUnarmed) {
+                  if (rEl) { rEl.textContent = 'r.hand'; rEl.classList.remove('active'); }
+                  if (lEl) { lEl.textContent = 'l.hand'; lEl.classList.remove('active'); }
+                  if (rOv) rOv.classList.remove('filled');
+                  if (lOv) lOv.classList.remove('filled');
+                  if (rIm) rIm.style.display = 'none';
+                  if (lIm) lIm.style.display = 'none';
+                  if (cTag) cTag.style.display = 'none';
+                } else {
+                  if (rEl) { rEl.textContent = raw; rEl.classList.add('active'); }
+                  if (lEl) { lEl.textContent = raw; lEl.classList.add('active'); }
+                  if (rOv) rOv.classList.add('filled');
+                  if (lOv) lOv.classList.add('filled');
+                  if (rIm) { rIm.src = useSrc; rIm.style.display = 'block'; }
+                  if (lIm) { lIm.src = useSrc; lIm.style.display = 'block'; }
+                  if (cTag) { cTag.textContent = raw; cTag.style.display = 'block'; }
+                }
+              };
+              syncSlots();
+              new MutationObserver(syncSlots).observe(lbl, { childList: true, characterData: true, subtree: true });
+            })();
+          </script>
+          <!-- Hidden labels for compatibility -->
+          <span id="lblHeadgear" style="display:none;">None</span>
+          <span id="lblFacegear" style="display:none;">None</span>
+          <span id="lblHair" style="display:none;">Sung Jin-Woo Spiky Cut</span>
+          <span id="lblArmor" style="display:none;">None</span>
+          <span id="lblGarment" style="display:none;">None</span>
+          <span id="lblAccessory" style="display:none;">None</span>
+          <div id="hairDyeSwatches" style="display:none;"></div>
+          <button type="button" id="equipAccPrevBtn" style="display:none;"></button>
+          <button type="button" id="equipAccNextBtn" style="display:none;"></button>
+          <div class="spritesheet-strip-wrap" style="display:none;">
             <canvas id="spriteSheetStripCanvas" width="320" height="56"></canvas>
           </div>
         </div>
@@ -3507,12 +3693,12 @@
       let selectedBagIdx = 0;
       let activeBagFilter = 'all';
       const subTabKeys = ['all', 'weapon', 'potion', 'core'];
-      document.querySelectorAll('.sl-inv-subtabs .sl-inv-subtab').forEach((tabEl, tIdx) => {
+      document.querySelectorAll('#shopTab .sl-inv-subtab').forEach((tabEl, tIdx) => {
         tabEl.style.cursor = 'pointer';
         tabEl.addEventListener('click', () => {
           activeBagFilter = subTabKeys[tIdx] || 'all';
           selectedBagIdx = 0;
-          document.querySelectorAll('.sl-inv-subtabs .sl-inv-subtab').forEach((el, i) => {
+          document.querySelectorAll('#shopTab .sl-inv-subtab').forEach((el, i) => {
             el.classList.toggle('active', i === tIdx);
           });
           renderShop();
@@ -3533,28 +3719,24 @@
           { cat: 'core', coreType: 'high', name: '🔮 หินเวทระดับสูง',          short: 'หินเวทระดับสูง',  rank: 'สูง',  rankColor: '#ffd54f', emoji: '🔮', count: player.cores.high || 0, desc: 'ดรอป 30% จากบอสชั้น 3–4 • ใช้เลื่อนแรงก์เงา A➔S (×2), S➔SS (×4), SS➔SSS (×6)' }
         ];
         const ownedCores = coreItems.filter(c => c.count > 0);
-        const potionItems = [
-          { cat: 'potion', id: 'sys_hp_pot', name: '🧪 โพชั่นระบบ (System Potion)', short: 'โพชั่นระบบ (HP)', rank: 'HP', rankColor: '#00e676', emoji: '🧪', countLabel: player.lv >= 2 ? '∞' : 'Lv.2', desc: 'ใช้ 60 MP เพื่อฟื้นฟูพลังชีวิต +60% HP ทันที (ปลดล็อกที่ Lv.2)' },
-          { cat: 'potion', id: 'sys_mp_ essence', name: '💧 แก่นมานาระบบ (Mana Essence)', short: 'แก่นมานา (MP)', rank: 'MP', rankColor: '#00e5ff', emoji: '💧', countLabel: `${(1.5 + player.stats.INT * 0.12).toFixed(1)}/วิ`, desc: `ฟื้นฟู MP อัตโนมัติ +${(1.5 + player.stats.INT * 0.12).toFixed(1)} หน่วย/วิ เมื่อเก็บทหารเงา (กิน 1 MP/ตัว/วิ เมื่อเรียกเงา)` }
-        ];
+        const potUses = Math.max(1, Math.floor((player.mp || 0) / 60));
+        const ownedPotions = player.lv >= 2 ? [
+          { cat: 'potion', id: 'sys_hp_pot', name: '🧪 โพชั่นระบบ (System Potion)', short: 'โพชั่นระบบ (HP)', rank: 'HP', rankColor: '#00e676', emoji: '🧪', count: potUses, desc: 'ใช้ 60 MP เพื่อฟื้นฟูพลังชีวิต +60% HP ทันที' }
+        ] : [];
         const weaponItems = inventory.map((w, idx) => ({ ...w, cat: 'weapon', invIdx: idx }));
 
-        const totalAllCount = weaponItems.length + ownedCores.length + (player.lv >= 2 ? 1 : 0);
+        const totalAllCount = weaponItems.length + ownedPotions.length + ownedCores.length;
         if (bagBadge) bagBadge.textContent = totalAllCount;
 
         let displayList = [];
         if (activeBagFilter === 'weapon') {
           displayList = weaponItems;
         } else if (activeBagFilter === 'potion') {
-          displayList = potionItems;
+          displayList = ownedPotions;
         } else if (activeBagFilter === 'core') {
-          displayList = ownedCores.length > 0 ? ownedCores : coreItems;
+          displayList = ownedCores;
         } else {
-          displayList = [
-            ...weaponItems,
-            ...(player.lv >= 2 ? [potionItems[0]] : []),
-            ...ownedCores
-          ];
+          displayList = [...weaponItems, ...ownedPotions, ...ownedCores];
         }
 
         if (bagUsed) bagUsed.textContent = displayList.length;
@@ -3597,22 +3779,13 @@
                   <img src="${iconSrc}" alt="" style="width:76%;height:76%;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 0 5px ${item.color || '#00e5ff'});">
                   ${isEq ? '<span class="sl-cell-eq">EQ</span>' : ''}
                 </div>`;
-            } else if (item.cat === 'potion') {
+            } else if (item.cat === 'potion' || item.cat === 'core') {
               const isSel = i === selectedBagIdx;
               cellsHtml += `
-                <div class="sl-inv-cell ${isSel ? 'selected' : ''}" data-bag-slot="${i}" title="${item.name}">
+                <div class="sl-inv-cell ${isSel ? 'selected' : ''}" data-bag-slot="${i}" title="${item.name} (จำนวน ${item.count})">
                   <span class="sl-cell-rank" style="background:${item.rankColor};">${item.rank}</span>
-                  <span style="font-size:20px;filter:drop-shadow(0 0 6px ${item.rankColor});">${item.emoji}</span>
-                  <span class="sl-cell-eq" style="color:#e0f2fe;">${item.countLabel}</span>
-                </div>`;
-            } else if (item.cat === 'core') {
-              const isSel = i === selectedBagIdx;
-              const hasAny = item.count > 0;
-              cellsHtml += `
-                <div class="sl-inv-cell ${isSel ? 'selected' : ''}" data-bag-slot="${i}" style="${hasAny ? '' : 'opacity:0.48;'}" title="${item.name} (มี ${item.count} ก้อน)">
-                  <span class="sl-cell-rank" style="background:${item.rankColor};">${item.rank}</span>
+                  <span style="position:absolute;top:1px;right:2px;font-size:8.5px;font-weight:900;color:#ffffff;background:rgba(4,8,20,0.85);border:1px solid ${item.rankColor};padding:0 3px;border-radius:3px;line-height:1.15;text-shadow:0 0 4px #000;">${item.count}</span>
                   <span style="font-size:20px;filter:drop-shadow(0 0 8px ${item.rankColor});">${item.emoji}</span>
-                  <span class="sl-cell-eq" style="color:${hasAny ? '#ffffff' : '#94a3b8'};font-size:8px;">×${item.count}</span>
                 </div>`;
             }
           }
@@ -3638,8 +3811,8 @@
           const selItem = displayList[selectedBagIdx];
           if (!selItem) {
             const emptyMsg = activeBagFilter === 'core'
-              ? '💎 ยังไม่มีหินเวทมนตร์ • สังหารมอนสเตอร์และบอสในดันเจี้ยนเพื่อดรอปหินเวท!'
-              : '✊ ช่องเก็บของว่างเปล่า • ซื้ออาวุธจากพ่อค้าในเมือง หรือล่าจากมอนสเตอร์และบอส!';
+              ? '💎 ยังไม่มีหินเวทมนตร์ในตัว • ล่ามอนสเตอร์และบอสในดันเจี้ยนเพื่อดรอปหินเวท!'
+              : (activeBagFilter === 'potion' ? '🧪 ยังไม่มีไอเทมยา/มานา (ปลดล็อกโพชั่นระบบเมื่อถึง Lv.2)' : '✊ ช่องเก็บของว่างเปล่า • ซื้ออาวุธจากพ่อค้าในเมือง หรือล่าจากมอนสเตอร์และบอส!');
             detailEl.innerHTML = `<div style="font-size:9.5px;color:#cbd5e1;width:100%;text-align:center;">${emptyMsg}</div>`;
           } else if (selItem.cat === 'weapon') {
             const isSelEq = player.equippedWeapon.uid === selItem.uid;
@@ -3661,11 +3834,11 @@
               <div style="min-width:0;flex:1;">
                 <div style="display:flex;align-items:center;gap:5px;">
                   <span style="background:${selItem.rankColor};color:#040814;font-weight:900;font-size:8.5px;padding:1px 5px;border-radius:3px;">${selItem.rank}</span>
-                  <strong style="font-size:10.5px;color:#fff;">${selItem.short}</strong>
+                  <strong style="font-size:10.5px;color:#fff;">${selItem.short} (×${selItem.count})</strong>
                 </div>
                 <div style="font-size:9px;color:var(--sys-cyan);margin-top:1px;">${selItem.desc}</div>
               </div>
-              ${selItem.id === 'sys_hp_pot' ? `<button type="button" class="shop-action-btn" id="slInvUsePotBtn" style="font-size:9.5px;padding:4px 9px;border-color:var(--hp-green);color:var(--hp-green);">🧪 ใช้โพชั่น</button>` : ''}`;
+              <button type="button" class="shop-action-btn" id="slInvUsePotBtn" style="font-size:9.5px;padding:4px 9px;border-color:var(--hp-green);color:var(--hp-green);">🧪 ใช้โพชั่น</button>`;
             const potBtn = document.getElementById('slInvUsePotBtn');
             if (potBtn) potBtn.addEventListener('click', () => usePotion());
           } else if (selItem.cat === 'core') {
