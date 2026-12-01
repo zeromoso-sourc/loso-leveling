@@ -820,16 +820,32 @@
       font-size: 11px;
     }
 
-    /* SKILL HOTBAR (BOTTOM OF CANVAS) */
+    /* SKILL HOTBAR (POPUP TOGGLED VIA ⚡ สกิล BUTTON) */
     .skill-hotbar-wrap {
-      background: rgba(6, 13, 28, 0.95);
-      border-top: 1px solid var(--border-sys);
-      padding: 10px 14px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
+      display: none !important;
+      position: absolute;
+      top: 54px;
+      left: 50%;
+      right: auto;
+      transform: translateX(-50%);
+      width: min(295px, 78vw);
+      max-height: 48dvh;
+      overflow-y: auto;
+      z-index: 42;
+      background: rgba(5, 12, 26, 0.96);
+      border: 1.5px solid var(--sys-cyan);
+      border-radius: 10px;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.85);
+      padding: 8px 10px;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 8px;
+    }
+    .skill-hotbar-wrap.mob-open {
+      display: flex !important;
+    }
+    .skill-hotbar-wrap .mob-close-row {
+      display: flex !important;
     }
 
     .skill-slots {
