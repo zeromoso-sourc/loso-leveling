@@ -1374,7 +1374,8 @@
 
     <!-- STEP 0: SOLO LEVELING ANIME SYSTEM NOTIFICATION WINDOW (SHOWN FIRST) -->
     <div class="sl-welcome-wrap" id="slSystemWelcomeWin">
-      <div class="sl-notif-box">
+      <div class="sl-notif-box" style="position:relative;">
+        <span style="position:absolute;top:5px;right:8px;font-size:8.5px;font-weight:800;color:#80e5ff;text-shadow:0 0 6px rgba(0,229,255,0.55);max-width:45%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right;pointer-events:none;">Patch 1.0 ใจสั่งมา</span>
         <div class="sl-notif-header">
           <span class="sl-excl-icon">!</span>
           <span style="font-size:14px;font-weight:900;letter-spacing:2.5px;color:#ffffff;text-shadow:0 0 10px #00e5ff;">NOTIFICATION</span>
@@ -7071,7 +7072,6 @@
         { q: '#rankEvalModal', chk: el => el.style.display === 'block', act: el => { el.style.display = 'none'; } },
         { q: '#npcShopModal', chk: el => el.style.display === 'block', act: el => { el.style.display = 'none'; } },
         { q: '#deathModal', chk: el => el.style.display === 'block', act: () => document.getElementById('deathReturnTownBtn').click() },
-        { q: '#roCharCreateWindow', chk: el => !document.getElementById('authBackdrop').classList.contains('hidden') && el.style.display !== 'none', act: () => document.getElementById('authBackdrop').classList.add('hidden') },
         { q: '#saveLoadBackdrop .ro-window', chk: () => !document.getElementById('saveLoadBackdrop').classList.contains('hidden'), act: () => document.getElementById('closeSaveModalBtn').click() },
         { q: '#ariseBanner', chk: el => el.classList.contains('show'), act: el => el.classList.remove('show') },
         { q: '#exitGateBanner', chk: el => el.classList.contains('show'), act: el => el.classList.remove('show') }
