@@ -518,6 +518,27 @@
       cursor: pointer; flex-shrink: 0; margin-left: auto;
     }
     .win-close-top-btn:hover { background: var(--danger); color: #fff; }
+    .win-close-top-btn:not(#roDeleteSelectedSlotBtn), #closeSystemWinBtn, #closeSaveModalBtn, #mobCloseMenuBtn, #mobCloseSkillBtn {
+      display: none !important;
+    }
+    .ext-win-close-btn {
+      position: fixed;
+      width: 26px; height: 26px;
+      border-radius: 50%;
+      border: 1.8px solid #ffffff;
+      background: radial-gradient(circle at 35% 35%, #ff5252, #c62828 70%, #8e0000 100%);
+      color: #ffffff;
+      font: inherit; font-size: 13px; font-weight: 900; line-height: 1;
+      display: none; align-items: center; justify-content: center;
+      box-shadow: 0 0 14px rgba(255, 61, 113, 0.9), 0 2px 6px rgba(0, 0, 0, 0.85);
+      cursor: pointer; z-index: 120; padding: 0;
+      transform: translate(-50%, -50%);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .ext-win-close-btn:hover, .ext-win-close-btn:active {
+      transform: translate(-50%, -50%) scale(1.14);
+      box-shadow: 0 0 20px #ff1744, 0 0 8px #00e5ff;
+    }
     .system-window {
       top: 50% !important; left: 50% !important; right: auto !important;
       transform: translate(-50%, -50%);
@@ -6598,33 +6619,76 @@
           ctx.restore();
         }
 
-        // 2. Dungeon / Town Entrance Gate Portal
+        // 2. Dungeon / Town Entrance & Exit Gate Portals (Translucent Breathing Aura & Volumetric Light Rays)
         TOWN_NPCS.forEach(n => { if (n.isMerchant) n.bubble = '🛒 ร้านอาวุธ'; });
-        const portalTime = Date.now() * 0.004;
+        const portalTime = Date.now() * 0.0016;
         const curEnt = getEntrancePortal();
         const curExt = getExitPortal();
+        const drawGateAura = (ox, oy, rx, ry, rgb1, rgb2, bx, by) => {
+          ctx.save();
+          ctx.translate(ox, oy);
+          ctx.globalCompositeOperation = 'lighter';
+          const br = 1 + Math.sin(portalTime) * 0.1;
+          // 1. Volumetric light cone shining out from the gate doorway
+          const lg = ctx.createLinearGradient(0, 0, bx, by);
+          lg.addColorStop(0, `rgba(${rgb1}, ${0.28 * br})`);
+          lg.addColorStop(0.55, `rgba(${rgb2}, 0.12)`);
+          lg.addColorStop(1, `rgba(${rgb1}, 0)`);
+          ctx.fillStyle = lg;
+          ctx.beginPath();
+          ctx.moveTo(-rx * 0.55, -ry * 0.45);
+          ctx.lineTo(rx * 0.55, ry * 0.35);
+          ctx.lineTo(bx + rx * 0.95, by + ry * 0.55);
+          ctx.lineTo(bx - rx * 0.95, by - ry * 0.35);
+          ctx.closePath();
+          ctx.fill();
+          // 2. Slowly swaying light rays inside the beam
+          for (let i = -1; i <= 1; i++) {
+            const sway = Math.sin(portalTime * 1.3 + i * 1.7) * 8;
+            const rg = ctx.createLinearGradient(0, i * 10, bx * 0.85 + sway, by * 0.85);
+            rg.addColorStop(0, `rgba(255, 255, 255, ${0.18 * br})`);
+            rg.addColorStop(1, `rgba(${rgb1}, 0)`);
+            ctx.fillStyle = rg;
+            ctx.beginPath();
+            ctx.moveTo(-6, i * 12 - 6);
+            ctx.lineTo(6, i * 12 + 6);
+            ctx.lineTo(bx * 0.85 + sway + 14, by * 0.85 + 10);
+            ctx.lineTo(bx * 0.85 + sway - 14, by * 0.85 - 10);
+            ctx.closePath();
+            ctx.fill();
+          }
+          // 3. See-through breathing aura halo around the gate (preserves map gate artwork underneath)
+          const ag = ctx.createRadialGradient(0, 0, rx * 0.15, 0, 0, Math.max(rx, ry) * 1.25 * br);
+          ag.addColorStop(0, `rgba(${rgb1}, 0.10)`);
+          ag.addColorStop(0.48, `rgba(${rgb1}, ${0.28 * br})`);
+          ag.addColorStop(0.75, `rgba(${rgb2}, ${0.18 * br})`);
+          ag.addColorStop(1, `rgba(${rgb2}, 0)`);
+          ctx.fillStyle = ag;
+          ctx.save();
+          ctx.rotate(-0.12);
+          ctx.beginPath();
+          ctx.ellipse(0, 0, rx * 1.2 * br, ry * 1.2 * br, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+          // 4. Slow floating light motes drifting out of the gate
+          for (let m = 0; m < 4; m++) {
+            const prog = (portalTime * 0.45 + m * 0.25) % 1;
+            const mx = bx * prog + Math.sin(portalTime * 2 + m * 2) * 10;
+            const my = by * prog - m * 3 + Math.cos(portalTime * 1.5 + m) * 6;
+            ctx.fillStyle = `rgba(255, 255, 255, ${(1 - prog) * 0.45})`;
+            ctx.beginPath();
+            ctx.arc(mx, my, 2.2 * (1 - prog * 0.4), 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        };
+
         ctx.save();
         const px = currentGate.isTown ? TOWN_PORTAL.x : curEnt.x;
         const py = currentGate.isTown ? TOWN_PORTAL.y : curEnt.y;
         ctx.translate(px, py);
-        if (!activeBgImg) {
-          const grad = ctx.createRadialGradient(0, 0, 8, 0, 0, currentGate.isTown ? 62 : 46);
-          grad.addColorStop(0, '#090d1a');
-          grad.addColorStop(0.45, '#7c3aed');
-          grad.addColorStop(0.75, '#00e5ff');
-          grad.addColorStop(1, 'transparent');
-          ctx.fillStyle = grad;
-          ctx.beginPath();
-          ctx.ellipse(0, 0, currentGate.isTown ? 42 : 26, (currentGate.isTown ? 58 : 44) + Math.sin(portalTime) * 4, 0, 0, Math.PI * 2);
-          ctx.fill();
-        } else {
-          ctx.strokeStyle = 'rgba(0, 229, 255, 0.65)';
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          ctx.ellipse(currentGate.isTown ? 12 : 0, currentGate.isTown ? 10 : 0, (currentGate.isTown ? 44 : 38) + Math.sin(portalTime) * 3, (currentGate.isTown ? 58 : 54) + Math.cos(portalTime) * 3, -0.12, 0, Math.PI * 2);
-          ctx.stroke();
-        }
         if (currentGate.isTown) {
+          drawGateAura(12, 10, 44, 58, '0, 229, 255', '139, 92, 246', -58, 42);
           const pTxt = '🌀 เข้าเกต';
           ctx.font = 'bold 11px sans-serif';
           const pW = ctx.measureText(pTxt).width + 18;
@@ -6639,6 +6703,7 @@
           ctx.textAlign = 'center';
           ctx.fillText(pTxt, 0, -60);
         } else {
+          drawGateAura(0, 0, 38, 52, '0, 229, 255', '56, 189, 248', 54, -24);
           const eTxt = '🌀 ทางเข้า';
           ctx.font = 'bold 10px sans-serif';
           const eW = ctx.measureText(eTxt).width + 16;
@@ -6660,16 +6725,7 @@
           ctx.save();
           ctx.translate(curExt.x, curExt.y);
           if (dungeonRun.exitOpen) {
-            const eg = ctx.createRadialGradient(0, 0, 6, 0, 0, 52);
-            eg.addColorStop(0, '#ffffff');
-            eg.addColorStop(0.4, '#00e676');
-            eg.addColorStop(0.75, '#00e5ff');
-            eg.addColorStop(1, 'transparent');
-            ctx.fillStyle = eg;
-            ctx.beginPath();
-            ctx.ellipse(0, 0, 28, 42 + Math.sin(portalTime * 1.5) * 3, 0, 0, Math.PI * 2);
-            ctx.fill();
-
+            drawGateAura(0, 0, 34, 48, '0, 230, 118', '0, 229, 255', -54, 34);
             const xTxt = '🚪 ทางออก';
             ctx.font = 'bold 11px sans-serif';
             const xW = ctx.measureText(xTxt).width + 18;
@@ -6684,15 +6740,13 @@
             ctx.textAlign = 'center';
             ctx.fillText(xTxt, 0, -50);
           } else {
-            ctx.strokeStyle = 'rgba(255, 61, 113, 0.7)';
-            ctx.lineWidth = 2;
-            ctx.beginPath();
-            ctx.ellipse(0, 0, 24 + Math.sin(portalTime * 1.2) * 2, 36 + Math.cos(portalTime * 1.2) * 2, 0, 0, Math.PI * 2);
-            ctx.stroke();
+            drawGateAura(0, 0, 30, 42, '255, 61, 113', '183, 28, 28', -44, 28);
             const lTxt = '🔒 ทางออก';
             ctx.font = 'bold 10px sans-serif';
             const lW = ctx.measureText(lTxt).width + 16;
             ctx.fillStyle = 'rgba(24, 6, 12, 0.88)';
+            ctx.strokeStyle = 'rgba(255, 61, 113, 0.7)';
+            ctx.lineWidth = 1.2;
             ctx.beginPath();
             ctx.roundRect(-lW / 2, -60, lW, 18, 5);
             ctx.fill();
@@ -7009,12 +7063,58 @@
         return ft.alpha <= 0;
       }
 
+      const extCloseDefs = [
+        { q: '#systemWindowPanel', chk: el => el.classList.contains('open'), act: () => document.getElementById('closeSystemWinBtn').click() },
+        { q: '#mainTopBar', chk: el => el.classList.contains('mob-open'), act: () => document.getElementById('mobCloseMenuBtn').click() },
+        { q: '#mainSkillBar', chk: el => el.classList.contains('mob-open'), act: () => document.getElementById('mobCloseSkillBtn').click() },
+        { q: '#gatePortalModal', chk: el => el.style.display === 'block', act: el => { el.style.display = 'none'; } },
+        { q: '#rankEvalModal', chk: el => el.style.display === 'block', act: el => { el.style.display = 'none'; } },
+        { q: '#npcShopModal', chk: el => el.style.display === 'block', act: el => { el.style.display = 'none'; } },
+        { q: '#deathModal', chk: el => el.style.display === 'block', act: () => document.getElementById('deathReturnTownBtn').click() },
+        { q: '#roCharCreateWindow', chk: el => !document.getElementById('authBackdrop').classList.contains('hidden') && el.style.display !== 'none', act: () => document.getElementById('authBackdrop').classList.add('hidden') },
+        { q: '#saveLoadBackdrop .ro-window', chk: () => !document.getElementById('saveLoadBackdrop').classList.contains('hidden'), act: () => document.getElementById('closeSaveModalBtn').click() },
+        { q: '#ariseBanner', chk: el => el.classList.contains('show'), act: el => el.classList.remove('show') },
+        { q: '#exitGateBanner', chk: el => el.classList.contains('show'), act: el => el.classList.remove('show') }
+      ].map(d => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'ext-win-close-btn';
+        b.title = 'ปิดหน้าต่าง';
+        b.textContent = '✕';
+        b.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const el = document.querySelector(d.q);
+          if (el) d.act(el);
+        });
+        document.body.appendChild(b);
+        return { ...d, btn: b };
+      });
+
+      function syncExtCloseBtns() {
+        extCloseDefs.forEach(d => {
+          const el = document.querySelector(d.q);
+          if (!el || !d.chk(el)) {
+            d.btn.style.display = 'none';
+            return;
+          }
+          const r = el.getBoundingClientRect();
+          if (r.width < 15 || r.height < 15) {
+            d.btn.style.display = 'none';
+            return;
+          }
+          d.btn.style.display = 'inline-flex';
+          d.btn.style.left = Math.min(window.innerWidth - 15, Math.max(15, Math.round(r.right + 4))) + 'px';
+          d.btn.style.top = Math.min(window.innerHeight - 15, Math.max(15, Math.round(r.top - 4))) + 'px';
+        });
+      }
+
       function loop() {
         syncViewportAspect();
         updateGame();
         drawGame();
         renderPaperdollPanels();
         renderHudAndMiniMap();
+        syncExtCloseBtns();
         requestAnimationFrame(loop);
       }
 
