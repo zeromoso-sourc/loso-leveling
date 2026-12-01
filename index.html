@@ -2019,7 +2019,7 @@
                     <div class="ro-eq-oval"></div>
                     <span class="ro-eq-txt">head</span>
                   </div>
-                  <div class="ro-eq-slot" onclick="document.getElementById('equipWeaponNextBtn').click()" style="cursor:pointer;" title="คลิกเพื่อสลับอาวุธมือขวา">
+                  <div class="ro-eq-slot" onclick="if(window.openItemInspectModal)window.openItemInspectModal('equipped')" style="cursor:pointer;" title="คลิกเพื่อดูรายละเอียดอาวุธ / ถอดอาวุธ">
                     <div class="ro-eq-oval" id="roEqRHandOval">
                       <img id="cleaverIconImg" src="data:image/png;base64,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" alt="Shadow Goblin Cleaver Icon" style="width:18px;height:18px;object-fit:contain;image-rendering:pixelated;display:none;">
                     </div>
@@ -2049,7 +2049,7 @@
                     <span class="ro-eq-txt">Body</span>
                     <div class="ro-eq-oval"></div>
                   </div>
-                  <div class="ro-eq-slot right" onclick="document.getElementById('equipWeaponPrevBtn').click()" style="cursor:pointer;" title="คลิกเพื่อสลับอาวุธมือซ้าย">
+                  <div class="ro-eq-slot right" onclick="if(window.openItemInspectModal)window.openItemInspectModal('equipped')" style="cursor:pointer;" title="คลิกเพื่อดูรายละเอียดอาวุธ / ถอดอาวุธ">
                     <span class="ro-eq-txt" id="roEqLHandTxt">l.hand</span>
                     <div class="ro-eq-oval" id="roEqLHandOval">
                       <img id="roEqLHandImg" src="data:image/png;base64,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" alt="" style="width:18px;height:18px;object-fit:contain;image-rendering:pixelated;transform:scaleX(-1);display:none;">
@@ -3896,15 +3896,91 @@
               const idx = parseInt(cell.getAttribute('data-bag-slot'), 10);
               const clicked = displayList[idx];
               if (!clicked) return;
-              const wasSelected = selectedBagIdx === idx;
               selectedBagIdx = idx;
-              if (clicked.cat === 'weapon' && wasSelected) {
-                toggleEquipWeaponAt(clicked.invIdx);
-              } else {
-                renderShop();
+              renderShop();
+              if (clicked.cat === 'weapon' && window.openItemInspectModal) {
+                window.openItemInspectModal(clicked.invIdx);
               }
             });
           });
+        }
+
+        if (!window.openItemInspectModal) {
+          const modal = document.createElement('div');
+          modal.id = 'itemDetailModal';
+          modal.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:min(286px,80vw);background:radial-gradient(circle at 50% 30%,rgba(56,20,104,0.97),rgba(8,6,22,0.98));border:1.8px solid #00e5ff;border-top:2.5px solid #d500f9;border-bottom:2.5px solid #d500f9;border-radius:10px;box-shadow:0 12px 40px rgba(0,0,0,0.9),0 0 24px rgba(213,0,249,0.5);padding:12px;z-index:115;display:none;flex-direction:column;gap:8px;overflow:visible;';
+          document.body.appendChild(modal);
+
+          window.openItemInspectModal = function (target) {
+            const isFromEquipTab = target === 'equipped';
+            const item = isFromEquipTab ? player.equippedWeapon : inventory[target];
+            if (!item || item.id === 'unarmed') {
+              showSystemPopup('✊ ยังไม่ได้สวมใส่อาวุธ', 'กรุณาเลือกสวมใส่อาวุธจากในกระเป๋า (🎒 BAG)');
+              return;
+            }
+            const isEquipped = player.equippedWeapon.uid === item.uid;
+            const cleaverSrc = (document.getElementById('cleaverIconImg') || {}).src || '';
+            const kasakaSrc = (document.getElementById('kasakaIconImg') || {}).src || cleaverSrc;
+            const iconSrc = item.sheet === 'cleaver' ? cleaverSrc : kasakaSrc;
+
+            modal.innerHTML = `
+              <button type="button" class="ext-win-close-btn" id="closeItemDetailModalBtn" style="position:absolute;top:-3px;right:-5px;display:inline-flex;" title="ปิดหน้าต่าง">✕</button>
+              <div style="text-align:center;border-bottom:1px solid rgba(0,229,255,0.3);padding-bottom:5px;">
+                <span style="font-size:10px;font-weight:900;letter-spacing:1.5px;color:#00e5ff;text-shadow:0 0 8px #00e5ff;">[ ข้อมูลอุปกรณ์ // ITEM INFO ]</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;background:rgba(12,8,30,0.88);border:1px solid ${item.rankColor || '#00e5ff'};border-radius:8px;padding:8px;">
+                <div style="width:48px;height:48px;border-radius:8px;border:1.5px solid ${item.rankColor || '#00e5ff'};background:rgba(4,8,20,0.9);display:flex;align-items:center;justify-content:center;flex-shrink:0;position:relative;">
+                  <span style="position:absolute;top:1px;left:2px;background:${item.rankColor};color:#040814;font-size:7.5px;font-weight:900;padding:0 3px;border-radius:2px;">${item.rank}</span>
+                  <img src="${iconSrc}" alt="" style="width:36px;height:36px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 0 6px ${item.color || '#00e5ff'});">
+                </div>
+                <div style="min-width:0;flex:1;">
+                  <div style="font-size:11.5px;font-weight:900;color:#fff;line-height:1.25;">${item.baseName || item.name}</div>
+                  <div style="font-size:9.5px;font-weight:800;color:${isEquipped ? 'var(--gold)' : 'var(--muted)'};margin-top:2px;">
+                    สถานะ: ${isEquipped ? '🟢 กำลังสวมใส่อยู่' : '🎒 อยู่ในกระเป๋า'}
+                  </div>
+                </div>
+              </div>
+              <div style="background:rgba(4,10,24,0.85);border:1px solid rgba(0,229,255,0.3);border-radius:6px;padding:7px 9px;display:flex;flex-direction:column;gap:4px;font-size:10px;">
+                <div style="display:flex;justify-content:space-between;">
+                  <span style="color:var(--muted);">⚔️ พลังโจมตี (ATK):</span>
+                  <strong style="color:var(--sys-cyan);">+${item.atk}</strong>
+                </div>
+                <div style="display:flex;justify-content:space-between;">
+                  <span style="color:var(--muted);">💥 โอกาสคริติคอล (CRIT):</span>
+                  <strong style="color:var(--gold);">+${item.crit}%</strong>
+                </div>
+                <div style="display:flex;justify-content:space-between;">
+                  <span style="color:var(--muted);">🪙 ราคาขายร้านค้า:</span>
+                  <strong style="color:#e2e8f0;">${item.sellGold || 0} Gold</strong>
+                </div>
+                <div style="font-size:9px;color:#cbd5e1;border-top:1px dashed rgba(255,255,255,0.15);padding-top:4px;margin-top:2px;line-height:1.35;">
+                  ✨ ${item.desc || 'อาวุธสำหรับฮันเตอร์'}
+                </div>
+              </div>
+              <div style="display:flex;gap:6px;">
+                <button type="button" class="ro-btn-primary" id="itemModalActionBtn" style="flex:1;background:${isEquipped ? 'linear-gradient(90deg,#ff1744,#c62828)' : 'linear-gradient(90deg,#00b0ff,#7c4dff)'};border-color:${isEquipped ? '#ff8a80' : '#00e5ff'};">
+                  ${isEquipped ? '🫳 ถอดอุปกรณ์ (Unequip)' : '🗡️ สวมใส่ (Equip)'}
+                </button>
+              </div>
+            `;
+            modal.style.display = 'flex';
+            document.getElementById('closeItemDetailModalBtn').onclick = () => { modal.style.display = 'none'; };
+            document.getElementById('itemModalActionBtn').onclick = () => {
+              if (isEquipped) {
+                player.equippedWeapon = UNARMED_WEAPON;
+                activateEmbeddedHeroSheet('unarmed');
+                addLog('✊ [EQUIP] ถอดอาวุธกลับไปใช้ "มือเปล่า (Bare Fists)"', 'sys');
+              } else {
+                player.equippedWeapon = item;
+                activateEmbeddedHeroSheet(item.sheet);
+                addLog(`🗡️ [EQUIP] สวมใส่อาวุธ "${item.name}" (ATK +${item.atk}, CRIT +${item.crit}%)!`, 'sys');
+              }
+              syncPaperdollUI();
+              renderShop();
+              updateUI();
+              modal.style.display = 'none';
+            };
+          };
         }
 
         if (detailEl) {
@@ -4605,13 +4681,18 @@
           player.mp = Math.min(player.maxMp, player.mp + (1.5 + player.stats.INT * 0.12) * dt);
         }
 
-        // Auto-Hunt AI (RO style walk & attack nearest monster)
+        // Auto-Hunt AI (RO style walk & attack nearest monster with clear stand-off gap)
         const nearest = findNearestMonster(player.x, player.y);
         if (player.autoHunt && nearest) {
+          const standGap = (nearest.size || 18) + 46;
           const distToMob = Math.hypot(nearest.x - player.x, nearest.y - player.y);
-          if (distToMob > 52) {
-            player.targetX = nearest.x;
-            player.targetY = nearest.y;
+          if (distToMob > standGap + 6) {
+            const side = player.x <= nearest.x ? -1 : 1;
+            player.targetX = nearest.x + side * standGap;
+            player.targetY = nearest.y + ((player.y < nearest.y ? -1 : 1) * 8);
+          } else {
+            player.targetX = player.x;
+            player.targetY = player.y;
           }
         }
 
@@ -4661,7 +4742,7 @@
         // Player Basic Attack when in range (Uses unified RO ASPD delay: (200 - ASPD) / 50)
         player.attackTimer += dt;
         const atkInterval = getPlayerAtkDelay();
-        if (player.autoHunt && nearest && Math.hypot(nearest.x - player.x, nearest.y - player.y) <= 68) {
+        if (player.autoHunt && nearest && Math.hypot(nearest.x - player.x, nearest.y - player.y) <= (nearest.size || 18) + 64) {
           if (player.attackTimer >= atkInterval) {
             player.attackTimer = 0;
             player.slashAnim = Math.max(4, Math.min(10, Math.round(atkInterval * 12)));
@@ -4671,16 +4752,18 @@
         }
         if (player.slashAnim > 0) player.slashAnim--;
 
-        // Shadow Soldiers AI (Follow Jin-Woo & Swarm Monsters only when active)
+        // Shadow Soldiers AI (Follow Jin-Woo & Surround Monsters with clear spacing)
         shadows.forEach((s, idx) => {
           if (s.active === false) return;
           const target = findNearestMonster(s.x, s.y);
-          let destX = player.x + Math.cos(idx * 1.6) * 52;
-          let destY = player.y + Math.sin(idx * 1.6) * 52;
+          let destX = player.x + Math.cos(idx * 1.6 + 0.5) * 62;
+          let destY = player.y + Math.sin(idx * 1.6 + 0.5) * 46;
 
           if (target) {
-            destX = target.x + Math.cos(idx) * 28;
-            destY = target.y + Math.sin(idx) * 28;
+            const sGap = (target.size || 18) + 46;
+            const ang = idx * 1.65 + 0.85;
+            destX = target.x + Math.cos(ang) * sGap;
+            destY = target.y + Math.sin(ang) * (sGap * 0.72);
           }
 
           const sdx = destX - s.x;
@@ -4689,12 +4772,14 @@
           if (sdist > 5) {
             s.x += (sdx / sdist) * 3.1;
             s.y += (sdy / sdist) * 3.1;
-            s.facing = sdx >= 0 ? 1 : -1;
+            s.facing = (target ? (target.x - s.x) : sdx) >= 0 ? 1 : -1;
             s.walkCycle = (s.walkCycle || 0) + 0.3;
+          } else if (target) {
+            s.facing = target.x >= s.x ? 1 : -1;
           }
 
           s.atkTimer += dt;
-          if (target && Math.hypot(target.x - s.x, target.y - s.y) <= 55 && s.atkTimer >= 0.75) {
+          if (target && Math.hypot(target.x - s.x, target.y - s.y) <= (target.size || 18) + 64 && s.atkTimer >= 0.75) {
             s.atkTimer = 0;
             s.slashAnim = 8;
             damageMonster(target, s.atk, 'Shadow');
@@ -4703,7 +4788,7 @@
         });
 
         // Monsters AI, Status Effects (Paralyze & Bleed -1%/s) & Boss Red AoE Telegraph
-        monsters.slice().forEach(m => {
+        monsters.slice().forEach((m, mIdx) => {
           if (!monsters.includes(m)) return;
           if (m.bleedTimer > 0) {
             m.bleedTimer = Math.max(0, m.bleedTimer - dt);
@@ -4727,10 +4812,12 @@
           const mdx = player.x - m.x;
           const mdy = player.y - m.y;
           const mdist = Math.hypot(mdx, mdy);
+          const mStopGap = m.size + 44;
 
-          if (mdist > m.size + 26) {
-            m.x += (mdx / mdist) * (m.isBoss ? 1.35 : 1.05);
-            m.y += (mdy / mdist) * (m.isBoss ? 1.35 : 1.05);
+          if (mdist > mStopGap + 0.5) {
+            const step = Math.min(m.isBoss ? 1.35 : 1.05, mdist - mStopGap);
+            m.x += (mdx / mdist) * step;
+            m.y += (mdy / mdist) * step;
             m.facing = mdx >= 0 ? 1 : -1;
             m.isMoving = true;
             m.walkCycle = (m.walkCycle || 0) + 0.22;
@@ -4781,6 +4868,37 @@
             }
           }
         });
+
+        // Pairwise Anti-Overlap Separation Pass (Player is immovable anchor: ratioA = 0 so monsters never bulldoze the player!)
+        const pushApart = (a, b, minD, ratioA, ratioB) => {
+          let dx = b.x - a.x, dy = b.y - a.y;
+          let d = Math.hypot(dx, dy);
+          if (d < minD) {
+            if (d < 0.1) { dx = 1; dy = 0.3; d = 1; }
+            const ov = minD - d;
+            const nx = dx / d, ny = dy / d;
+            a.x -= nx * ov * ratioA; a.y -= ny * ov * ratioA;
+            b.x += nx * ov * ratioB; b.y += ny * ov * ratioB;
+          }
+        };
+        for (let i = 0; i < monsters.length; i++) {
+          const m = monsters[i];
+          for (let j = i + 1; j < monsters.length; j++) {
+            pushApart(m, monsters[j], (m.size || 18) + (monsters[j].size || 18) + 18, 0.5, 0.5);
+          }
+          pushApart(player, m, (m.size || 18) + 42, 0, 1);
+        }
+        const actSh = shadows.filter(s => s.active !== false);
+        for (let i = 0; i < actSh.length; i++) {
+          const s = actSh[i];
+          for (let j = i + 1; j < actSh.length; j++) {
+            pushApart(s, actSh[j], 36, 0.5, 0.5);
+          }
+          for (let k = 0; k < monsters.length; k++) {
+            pushApart(monsters[k], s, (monsters[k].size || 18) + 40, 0, 1);
+          }
+          pushApart(player, s, 40, 0, 1);
+        }
 
         // Update corpses TTL
         for (let i = corpses.length - 1; i >= 0; i--) {
