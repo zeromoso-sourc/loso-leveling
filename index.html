@@ -422,6 +422,35 @@
       box-shadow: 0 0 16px rgba(213, 0, 249, 0.8), 0 0 8px rgba(0, 229, 255, 0.5), inset 0 0 10px rgba(0, 229, 255, 0.35);
       text-shadow: 0 0 6px #00e5ff;
     }
+    .rad-joy-btn {
+      position: absolute; bottom: calc(12% + 186px); left: 20px; z-index: 11;
+      width: 47px; height: 47px; border-radius: 50%;
+      border: 1.8px solid rgba(255, 255, 255, 0.55);
+      background: radial-gradient(circle at 50% 35%, rgba(71, 85, 105, 0.9), rgba(15, 23, 42, 0.95));
+      box-shadow: 0 0 12px rgba(255, 255, 255, 0.28), inset 0 0 8px rgba(255, 255, 255, 0.2);
+      color: #e2e8f0; font: inherit; font-size: 8px; font-weight: 900;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      line-height: 1.05; cursor: pointer; pointer-events: auto; padding: 2px;
+      transition: all 0.15s ease;
+    }
+    .rad-joy-btn.active {
+      border-color: #ffffff; color: #0f172a;
+      background: radial-gradient(circle at 50% 35%, #ffffff, #cbd5e1 70%, #94a3b8 100%);
+      box-shadow: 0 0 16px rgba(255, 255, 255, 0.9), 0 0 8px rgba(0, 229, 255, 0.45), inset 0 0 10px #ffffff;
+      text-shadow: 0 0 4px #ffffff;
+    }
+    .ctrl-btn-group {
+      position: absolute; top: 0; left: 50%; transform: translateX(-50%); z-index: 7;
+    }
+    .ro-minimap-label { display: none !important; }
+    .ro-minimap-box .ro-zone-plaque {
+      position: static !important; transform: none !important;
+      font-size: 8.5px !important; padding: 2px 7px !important;
+      max-width: 118px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      text-align: center; border-width: 1.5px;
+    }
+    @media (max-width: 768px) { .rad-joy-btn { bottom: calc(10% + 182px); left: 16px; } }
+    body.ios-fullscreen .rad-joy-btn { bottom: calc(10% + 184px); left: 16px; }
     .joy-pad-wrap, .mobile-thumb-actions { bottom: calc(12% + 20px); }
     .mob-hud-toggles { display: flex; flex-direction: row; gap: 5px; pointer-events: auto; width: 100%; }
     .mob-quick-btn {
@@ -4142,11 +4171,19 @@
         });
       }
 
+      const mmBoxEl = document.querySelector('.ro-minimap-box');
+      const zpPlaqueEl = document.getElementById('zonePlaqueText');
+      if (mmBoxEl && zpPlaqueEl) mmBoxEl.prepend(zpPlaqueEl);
+
       if (toggleJoyBtn && joyLayer) {
+        if (vpCard) vpCard.appendChild(toggleJoyBtn);
+        toggleJoyBtn.className = 'rad-joy-btn active';
+        toggleJoyBtn.innerHTML = '<span style="font-size:12px;">🕹️</span><span>จอย:ON</span>';
         toggleJoyBtn.addEventListener('click', () => {
-          const isOn = joyLayer.classList.toggle('active');
+          const isOn = joyZone ? (joyZone.style.display === 'none') : joyLayer.classList.toggle('active');
+          if (joyZone) joyZone.style.display = isOn ? 'flex' : 'none';
           toggleJoyBtn.classList.toggle('active', isOn);
-          toggleJoyBtn.textContent = isOn ? '🕹️ จอยมือถือ: ON' : '🕹️ จอยมือถือ: OFF';
+          toggleJoyBtn.innerHTML = `<span style="font-size:12px;">🕹️</span><span>${isOn ? 'จอย:ON' : 'จอย:OFF'}</span>`;
         });
       }
 
