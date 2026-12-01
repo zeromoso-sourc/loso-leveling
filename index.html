@@ -399,13 +399,30 @@
       box-shadow: 0 0 12px rgba(0, 229, 255, 0.35);
       overflow: hidden;
     }
-    .rad-skill-btn.s-pos-1 { bottom: 2px; right: 84px; }
-    .rad-skill-btn.s-pos-2 { bottom: 45px; right: 74px; }
-    .rad-skill-btn.s-pos-3 { bottom: 74px; right: 45px; border-color: var(--shadow-purple); background: rgba(34, 14, 68, 0.92); box-shadow: 0 0 12px rgba(179, 136, 255, 0.45); }
-    .rad-skill-btn.s-pos-4 { bottom: 84px; right: 2px; }
+    .rad-skill-btn.s-pos-1 { bottom: 8px; right: 104px; }
+    .rad-skill-btn.s-pos-2 { bottom: 58px; right: 90px; }
+    .rad-skill-btn.s-pos-3 { bottom: 96px; right: 52px; border-color: var(--shadow-purple); background: rgba(34, 14, 68, 0.92); box-shadow: 0 0 12px rgba(179, 136, 255, 0.45); }
+    .rad-skill-btn.s-pos-4 { bottom: 110px; right: 2px; }
     .rad-skill-btn.locked-skill { opacity: 0.48; border-color: rgba(138, 180, 216, 0.35); cursor: not-allowed; }
     .rad-skill-btn .skill-cd-overlay { border-radius: 50%; font-size: 10px; }
-    .joy-pad-wrap, .mobile-thumb-actions { bottom: calc(10% + 18px); }
+    .rad-autoplay-btn {
+      position: absolute; bottom: 166px; right: 2px;
+      width: 47px; height: 47px; border-radius: 50%;
+      border: 1.8px solid rgba(180, 235, 255, 0.75);
+      background: radial-gradient(circle at 50% 35%, rgba(68, 22, 122, 0.94), rgba(14, 9, 34, 0.96));
+      box-shadow: 0 0 14px rgba(213, 0, 249, 0.4), inset 0 0 10px rgba(179, 136, 255, 0.28);
+      color: #c4b5fd; font: inherit; font-size: 8px; font-weight: 900;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      line-height: 1.05; cursor: pointer; pointer-events: auto; padding: 2px;
+      transition: all 0.15s ease;
+    }
+    .rad-autoplay-btn.active {
+      border-color: #d500f9; color: #ffffff;
+      background: radial-gradient(circle at 50% 35%, rgba(124, 58, 237, 0.95), rgba(32, 12, 68, 0.96));
+      box-shadow: 0 0 16px rgba(213, 0, 249, 0.8), 0 0 8px rgba(0, 229, 255, 0.5), inset 0 0 10px rgba(0, 229, 255, 0.35);
+      text-shadow: 0 0 6px #00e5ff;
+    }
+    .joy-pad-wrap, .mobile-thumb-actions { bottom: calc(12% + 20px); }
     .mob-hud-toggles { display: flex; flex-direction: row; gap: 5px; pointer-events: auto; width: 100%; }
     .mob-quick-btn {
       flex: 1; text-align: center;
@@ -1894,9 +1911,10 @@
           <!-- COMPACT DERIVED STATS & AWAKENING FOOTER -->
           <div class="derived-stats-box" style="padding:5px 8px;gap:4px 8px;font-size:9.5px;">
             <div class="derived-item"><span>ATK:</span> <strong id="calcATK">58</strong></div>
-            <div class="derived-item"><span>ASPD:</span> <strong id="calcASPD">164</strong></div>
+            <div class="derived-item"><span>ASPD:</span> <strong id="calcASPD">153</strong></div>
             <div class="derived-item"><span>CRIT:</span> <strong id="calcCRIT">25%</strong></div>
-            <div class="derived-item"><span>ความจุเงา:</span> <strong id="calcShadowCap">4 ตน</strong></div>
+            <div class="derived-item"><span>FLEE (หลบ):</span> <strong id="calcFLEE">115 (10%)</strong></div>
+            <div class="derived-item" style="grid-column:span 2;"><span>ความจุกองทัพเงา:</span> <strong id="calcShadowCap">4 ตน</strong></div>
           </div>
           <div style="display:none;">
             <span id="nextJobReq"></span>
@@ -2423,18 +2441,18 @@
       const DIFFICULTIES = {
         easy: {
           id: 'easy', label: 'EASY', hpMult: 1.0, atkMult: 1.0, rewardMult: 1.0,
-          ranks: ['E', 'D', 'C'], weights: [52, 34, 14], color: 'var(--hp-green)',
-          desc: '🟢 Easy: ความเก่งมอนสเตอร์ ×1.0 • ดรอปอาวุธบอส [Rank E – C]'
+          ranks: ['E', 'D', 'C', 'B', 'A'], weights: [50, 16, 13, 11, 10], color: 'var(--hp-green)',
+          desc: '🟢 Easy: มอนสเตอร์ ×1.0 • โอกาสดรอปอาวุธ 50% [Rank E(50%) – A(10%)]'
         },
         normal: {
           id: 'normal', label: 'NORMAL', hpMult: 1.75, atkMult: 1.45, rewardMult: 1.65,
-          ranks: ['C', 'B', 'A', 'S'], weights: [40, 32, 20, 8], color: 'var(--gold)',
-          desc: '🟡 Normal: มอนสเตอร์เก่งขึ้น (HP ×1.75 / ATK ×1.45) • ดรอปอาวุธบอส [Rank C – S]'
+          ranks: ['E', 'D', 'C', 'B', 'A'], weights: [50, 16, 13, 11, 10], color: 'var(--gold)',
+          desc: '🟡 Normal: มอนสเตอร์ (HP ×1.75 / ATK ×1.45) • ดรอปอาวุธ 50% [Rank E(50%) – A(10%)]'
         },
         hard: {
           id: 'hard', label: 'HARD', hpMult: 2.8, atkMult: 2.1, rewardMult: 2.6,
-          ranks: ['A', 'S', 'SS', 'SSS'], weights: [42, 32, 18, 8], color: 'var(--danger)',
-          desc: '🔴 Hard: มอนสเตอร์โหดมาก (HP ×2.8 / ATK ×2.1) • ดรอปอาวุธบอส [Rank A – SSS]'
+          ranks: ['E', 'D', 'C', 'B', 'A'], weights: [50, 16, 13, 11, 10], color: 'var(--danger)',
+          desc: '🔴 Hard: มอนสเตอร์ (HP ×2.8 / ATK ×2.1) • ดรอปอาวุธ 50% [Rank E(50%) – A(10%)]'
         }
       };
       let currentDifficulty = DIFFICULTIES.easy;
@@ -2660,8 +2678,23 @@
         return Math.min(95, Math.round(player.stats.SENSE * 2.2 + player.equippedWeapon.crit));
       }
 
+      function getPlayerFLEE() {
+        return Math.round(100 + player.lv + player.stats.AGI + Math.floor(player.stats.SENSE / 5));
+      }
+
+      function getPlayerDodgePct() {
+        return Math.min(75, Math.max(5, Math.round((getPlayerFLEE() - 100) * 0.65)));
+      }
+
       function getPlayerASPD() {
-        return Math.min(193, Math.round(145 + player.stats.AGI * 1.6));
+        const aspd = Math.min(193, Math.round(145 + player.stats.AGI * 0.65));
+        const fEl = document.getElementById('calcFLEE');
+        if (fEl) fEl.textContent = `${getPlayerFLEE()} (${getPlayerDodgePct()}%)`;
+        return aspd;
+      }
+
+      function getPlayerAtkDelay() {
+        return Math.max(0.14, (200 - getPlayerASPD()) / 50);
       }
 
       function getShadowCap() {
@@ -3049,7 +3082,7 @@
 
           if (m.dropWeapon) {
             const baseW = WEAPONS.find(w => w.id === m.dropWeapon);
-            if (baseW && Math.random() < 0.85) {
+            if (baseW && Math.random() < 0.50) {
               const rankCode = rollRandomWeaponRank();
               const droppedInst = createWeaponInstance(baseW, rankCode);
               groundLoots.push({
@@ -3060,7 +3093,7 @@
               addFloatingText(m.x + 28, m.y - 18, `🎁 DROP: [Rank ${rankCode}]!`, droppedInst.rankColor, 15, true);
               addLog(`🗡️ [BOSS DROP] บอสดรอปอาวุธประจำตัว "${droppedInst.name}" (ATK +${droppedInst.atk}, CRIT +${droppedInst.crit}%) บนพื้น! คลิกหรือเดินไปเก็บเข้ากระเป๋า!`, 'loot');
             } else {
-              addLog(`🎲 [BOSS DROP] สังหาร ${m.name} แล้วแต่รอบนี้ไม่ดรอปอาวุธประจำตัว ลองลงซ้ำเพื่อล่าใหม่!`, 'sys');
+              addLog(`🎲 [BOSS DROP] สังหาร ${m.name} แล้วแต่รอบนี้ไม่ดรอปอาวุธประจำตัว (โอกาสดรอป 50%) ลองลงซ้ำเพื่อล่าใหม่!`, 'sys');
             }
           }
         } else {
@@ -4144,30 +4177,41 @@
         thumbAtkBtn.innerHTML = '<span style="font-size:20px;">⚔️</span><span>โจมตี</span>';
         thumbAtkBtn.title = 'โจมตีแบบแมนนวล (Manual Attack)';
         thumbAtkBtn.addEventListener('click', () => {
-          player.slashAnim = 10;
+          const atkDelay = getPlayerAtkDelay();
+          if (player.attackTimer < atkDelay) return;
           const m = findNearestMonster(player.x, player.y);
           if (m) {
             player.facing = m.x >= player.x ? 1 : -1;
             if (Math.hypot(m.x - player.x, m.y - player.y) <= 95) {
               player.attackTimer = 0;
+              player.slashAnim = Math.max(4, Math.min(10, Math.round(atkDelay * 12)));
               effects.push({ type: 'slash', x: m.x, y: m.y, color: player.equippedWeapon.color, radius: 34, alpha: 1 });
               damageMonster(m, getPlayerATK(), 'Player');
             } else {
               player.targetX = m.x;
               player.targetY = m.y;
-              effects.push({ type: 'slash', x: player.x + player.facing * 28, y: player.y, color: player.equippedWeapon.color, radius: 30, alpha: 0.9 });
             }
           } else {
+            player.attackTimer = 0;
+            player.slashAnim = Math.max(4, Math.min(10, Math.round(atkDelay * 12)));
             effects.push({ type: 'slash', x: player.x + (player.facing || 1) * 28, y: player.y, color: player.equippedWeapon.color, radius: 30, alpha: 0.9 });
           }
         });
       }
 
-      document.getElementById('autoHuntBtn').addEventListener('click', (e) => {
-        player.autoHunt = !player.autoHunt;
-        e.currentTarget.classList.toggle('active', player.autoHunt);
-        e.currentTarget.textContent = player.autoHunt ? '⚔️ Auto-Hunt: ON' : '⚔️ Auto-Hunt: OFF';
-      });
+      const ahBtn = document.getElementById('autoHuntBtn');
+      const mtaBox = document.querySelector('.mobile-thumb-actions');
+      if (ahBtn) {
+        if (mtaBox) mtaBox.appendChild(ahBtn);
+        ahBtn.className = 'rad-autoplay-btn active';
+        ahBtn.removeAttribute('style');
+        ahBtn.innerHTML = '<span style="font-size:12px;">🔄</span><span>Autoplay</span>';
+        ahBtn.addEventListener('click', (e) => {
+          player.autoHunt = !player.autoHunt;
+          e.currentTarget.classList.toggle('active', player.autoHunt);
+          e.currentTarget.innerHTML = `<span style="font-size:12px;">${player.autoHunt ? '🔄' : '⏸️'}</span><span>Autoplay</span>`;
+        });
+      }
 
       function switchGateByKey(gateKey) {
         if (!GATES[gateKey]) return;
@@ -4539,13 +4583,13 @@
           return;
         }
 
-        // Player Basic Attack when in range
+        // Player Basic Attack when in range (Uses unified RO ASPD delay: (200 - ASPD) / 50)
         player.attackTimer += dt;
-        const atkInterval = Math.max(0.22, 1.15 - player.stats.AGI * 0.025);
-        if (nearest && Math.hypot(nearest.x - player.x, nearest.y - player.y) <= 68) {
+        const atkInterval = getPlayerAtkDelay();
+        if (player.autoHunt && nearest && Math.hypot(nearest.x - player.x, nearest.y - player.y) <= 68) {
           if (player.attackTimer >= atkInterval) {
             player.attackTimer = 0;
-            player.slashAnim = 10;
+            player.slashAnim = Math.max(4, Math.min(10, Math.round(atkInterval * 12)));
             player.facing = nearest.x >= player.x ? 1 : -1;
             damageMonster(nearest, getPlayerATK(), 'Player');
           }
@@ -4622,13 +4666,17 @@
             if (m.atkTimer >= 1.35) {
               m.atkTimer = 0;
               m.slashAnim = 16;
-              const defReduction = Math.min(0.6, player.stats.VIT * 0.012);
-              const dmgTaken = Math.max(1, Math.round(m.atk * (1 - defReduction)));
-              player.hp -= dmgTaken;
-              addFloatingText(player.x, player.y - 25, `-${dmgTaken}`, '#ff3d71', 13, false);
-              if (player.hp <= 0) {
-                triggerPlayerDeath();
-                return;
+              if (Math.random() * 100 < getPlayerDodgePct()) {
+                addFloatingText(player.x, player.y - 25, '💨 MISS! (หลบ)', '#00e5ff', 12, false);
+              } else {
+                const defReduction = Math.min(0.6, player.stats.VIT * 0.012);
+                const dmgTaken = Math.max(1, Math.round(m.atk * (1 - defReduction)));
+                player.hp -= dmgTaken;
+                addFloatingText(player.x, player.y - 25, `-${dmgTaken}`, '#ff3d71', 13, false);
+                if (player.hp <= 0) {
+                  triggerPlayerDeath();
+                  return;
+                }
               }
             }
           }
