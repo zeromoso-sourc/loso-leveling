@@ -1605,6 +1605,7 @@
               <button type="button" class="mob-quick-btn" id="mobToggleMenuBtn" title="เปิด/ปิดแถบเมนูด้านบน">☰ เมนู</button>
               <button type="button" class="mob-quick-btn" id="mobToggleSkillBtn" title="เปิดดูรายละเอียดและเงื่อนไขสกิล">⚡ สกิล</button>
             </div>
+            <button type="button" class="mob-quick-btn" id="restoreAriseBannerBtn" style="display:none;width:100%;border:1.5px solid var(--shadow-purple);background:linear-gradient(135deg,rgba(42,14,88,0.95),rgba(18,8,38,0.96));color:#eaddff;box-shadow:0 0 12px rgba(179,136,255,0.55);" title="คลิกเพื่อเปิดหน้าต่างปลุกเงาทหาร">🔮 ปลุกเงาทหาร (<span id="minCorpseCount">0</span>)</button>
           </div>
 
           <!-- Top-Center Ornate Zone Plaque (from uploaded screenshot) -->
@@ -2021,7 +2022,8 @@
                   </div>
                   <div class="ro-eq-slot" onclick="if(window.openItemInspectModal)window.openItemInspectModal('equipped')" style="cursor:pointer;" title="คลิกเพื่อดูรายละเอียดอาวุธ / ถอดอาวุธ">
                     <div class="ro-eq-oval" id="roEqRHandOval">
-                      <img id="cleaverIconImg" src="data:image/png;base64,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" alt="Shadow Goblin Cleaver Icon" style="width:18px;height:18px;object-fit:contain;image-rendering:pixelated;display:none;">
+                      <img id="cleaverIconImg" src="data:image/png;base64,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" alt="Shadow Goblin Cleaver Icon" style="display:none;">
+                      <img id="roEqRHandImg" src="data:image/png;base64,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" alt="" style="width:18px;height:18px;object-fit:contain;image-rendering:pixelated;display:none;">
                     </div>
                     <span class="ro-eq-txt" id="roEqRHandTxt">r.hand</span>
                   </div>
@@ -2153,14 +2155,14 @@
                 const lEl = document.getElementById('roEqLHandTxt');
                 const rOv = document.getElementById('roEqRHandOval');
                 const lOv = document.getElementById('roEqLHandOval');
-                const rIm = document.getElementById('cleaverIconImg');
+                const rIm = document.getElementById('roEqRHandImg');
                 const lIm = document.getElementById('roEqLHandImg');
+                const cIm = document.getElementById('cleaverIconImg');
                 const cTag = document.getElementById('roEqCenterTag');
-                const isDagger = full.includes('Kasaka') || full.includes('เขี้ยว') || full.includes('Dagger') || full.includes('Killer') || full.includes('Kamish');
+                const isCleaver = full.includes('Cleaver') || full.includes('ก๊อบลิน') || full.includes('Shortsword') || full.includes('ราชาอสูร');
                 const kIm = document.getElementById('kasakaIconImg');
-                const cImSrc = rIm ? (rIm.getAttribute('data-orig-src') || rIm.src) : '';
-                if (rIm && !rIm.getAttribute('data-orig-src')) rIm.setAttribute('data-orig-src', rIm.src);
-                const useSrc = (isDagger && kIm && kIm.src) ? kIm.src : cImSrc;
+                const cImSrc = cIm ? cIm.src : '';
+                const useSrc = (!isCleaver && kIm && kIm.src) ? kIm.src : cImSrc;
 
                 if (isUnarmed) {
                   if (rEl) { rEl.textContent = 'r.hand'; rEl.classList.remove('active'); }
@@ -2199,10 +2201,104 @@
           </div>
         </div>
 
-        <!-- DEDICATED SPRITE / MAP STUDIO VIEW (OPENED ONLY VIA TOP-BAR '🖼️ Sprite / Map' BUTTON) -->
-        <div class="sys-tab-content" id="assetStudioTab">
-          <!-- CUSTOM SPRITE & MAP UPLOADER STUDIO -->
-          <div id="customAssetStudio" style="padding:10px;background:rgba(4,10,24,0.92);border:1.5px solid var(--sys-cyan);border-radius:8px;display:flex;flex-direction:column;gap:8px;">
+        <!-- DEDICATED SYSTEM SETTINGS VIEW -->
+        <div class="sys-tab-content" id="assetStudioTab" style="padding:6px 8px !important;">
+          <div class="sl-inv-wrap" style="gap:8px;">
+            <div style="text-align:center;">
+              <span id="setHdrTxt" style="display:inline-block;border:1px solid rgba(255,255,255,0.55);padding:2px 20px;font-size:11px;font-weight:900;letter-spacing:2px;color:#fff;text-shadow:0 0 8px #00e5ff,0 0 14px #d500f9;background:rgba(213,0,249,0.1);">
+                SETTINGS // ตั้งค่าระบบ
+              </span>
+            </div>
+
+            <!-- 1. SOUND ON / OFF -->
+            <div class="layer-ctrl-row" style="padding:8px 10px;">
+              <div>
+                <span class="layer-label" id="lblSetSound">🔊 เสียงเอฟเฟกต์ (Sound Effects)</span>
+                <span class="layer-val-name" id="valSetSound" style="font-size:10px;color:var(--hp-green);">เปิดใช้งานเสียง (Sound: ON)</span>
+              </div>
+              <button type="button" class="ro-btn-primary" id="btnToggleSfx" style="padding:5px 12px !important;font-size:10px !important;">🔊 เปิดเสียง: ON</button>
+            </div>
+
+            <!-- 2. CHARACTER SELECT -->
+            <div class="layer-ctrl-row" style="flex-direction:column;align-items:stretch;gap:6px;padding:8px 10px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span class="layer-label" id="lblSetChar">👤 เลือกตัวละคร (Select Character)</span>
+                <button type="button" class="sys-mini-btn" onclick="document.getElementById('reopenLoginBtn').click();document.getElementById('closeSystemWinBtn').click();" style="font-size:9.5px;padding:3px 8px;">📂 สลับช่องเซฟ (3 Slots)</button>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+                <button type="button" class="gate-btn active" data-set-hero="jinwoo" style="justify-content:center;font-size:10px;padding:6px;">🌑 ซองจินอู (Jin-Woo)</button>
+                <button type="button" class="gate-btn" data-set-hero="jinho" style="justify-content:center;font-size:10px;padding:6px;border-color:var(--gold);">🛡️ ยูจินโฮ (Jin-Ho)</button>
+              </div>
+            </div>
+
+            <!-- 3. LANGUAGE SWITCH (TH / EN) -->
+            <div class="layer-ctrl-row" style="padding:8px 10px;">
+              <div>
+                <span class="layer-label" id="lblSetLang">🌐 เปลี่ยนภาษา (Language)</span>
+                <span class="layer-val-name" id="valSetLang" style="font-size:10px;color:var(--sys-cyan);">ภาษาไทย (Thai)</span>
+              </div>
+              <div style="display:flex;gap:5px;">
+                <button type="button" class="sys-mini-btn active" id="btnLangTH" style="font-size:10px;padding:4px 10px;">🇹🇭 ไทย</button>
+                <button type="button" class="sys-mini-btn" id="btnLangEN" style="font-size:10px;padding:4px 10px;">🇬🇧 EN</button>
+              </div>
+            </div>
+          </div>
+          <script>
+            (function(){
+              window.sfxMuted = false;
+              const AC = window.AudioContext || window.webkitAudioContext;
+              if (AC && !AC.prototype._mutePatched) {
+                AC.prototype._mutePatched = true;
+                const origG = AC.prototype.createGain;
+                AC.prototype.createGain = function(){
+                  const g = origG.call(this);
+                  if (window.sfxMuted) {
+                    g.gain.setValueAtTime(0, 0);
+                    g.gain.linearRampToValueAtTime = function(){};
+                    g.gain.exponentialRampToValueAtTime = function(){};
+                  }
+                  return g;
+                };
+              }
+              const sBtn = document.getElementById('btnToggleSfx');
+              const sVal = document.getElementById('valSetSound');
+              if (sBtn) sBtn.addEventListener('click', () => {
+                window.sfxMuted = !window.sfxMuted;
+                const on = !window.sfxMuted;
+                sBtn.textContent = on ? '🔊 เปิดเสียง: ON' : '🔇 ปิดเสียง: OFF';
+                sBtn.style.background = on ? 'linear-gradient(90deg,#00b0ff,#2979ff)' : 'rgba(255,61,113,0.25)';
+                sBtn.style.borderColor = on ? 'var(--sys-cyan)' : 'var(--danger)';
+                if (sVal) { sVal.textContent = on ? 'เปิดใช้งานเสียง (Sound: ON)' : 'ปิดเสียงทั้งหมด (Muted)'; sVal.style.color = on ? 'var(--hp-green)' : 'var(--danger)'; }
+              });
+              document.querySelectorAll('[data-set-hero]').forEach(b => {
+                b.addEventListener('click', () => {
+                  const h = b.getAttribute('data-set-hero');
+                  const skinCard = document.querySelector(`[data-skin-choice="${h}"]`);
+                  if (skinCard) skinCard.click();
+                  document.querySelectorAll('[data-set-hero]').forEach(x => x.classList.toggle('active', x.getAttribute('data-set-hero') === h));
+                });
+              });
+              const setLang = (lang) => {
+                const en = lang === 'en';
+                document.getElementById('btnLangTH').classList.toggle('active', !en);
+                document.getElementById('btnLangEN').classList.toggle('active', en);
+                document.getElementById('valSetLang').textContent = en ? 'English (EN)' : 'ภาษาไทย (Thai)';
+                document.getElementById('setHdrTxt').textContent = en ? 'SYSTEM SETTINGS' : 'SETTINGS // ตั้งค่าระบบ';
+                document.getElementById('lblSetSound').textContent = en ? '🔊 Sound Effects (SFX)' : '🔊 เสียงเอฟเฟกต์ (Sound Effects)';
+                document.getElementById('lblSetChar').textContent = en ? '👤 Select Character' : '👤 เลือกตัวละคร (Select Character)';
+                document.getElementById('lblSetLang').textContent = en ? '🌐 Language' : '🌐 เปลี่ยนภาษา (Language)';
+                const tEq = document.querySelector('[data-tab="paperdollTab"]'); if (tEq) tEq.textContent = en ? '🛡️ EQUIP' : '🛡️ สวมใส่';
+                const tSet = document.querySelector('[data-tab="assetStudioTab"]'); if (tSet) tSet.textContent = en ? '⚙️ SET' : '⚙️ ตั้งค่า';
+                const mBtn = document.getElementById('mobToggleMenuBtn'); if (mBtn) mBtn.textContent = en ? '☰ Menu' : '☰ เมนู';
+                const kBtn = document.getElementById('mobToggleSkillBtn'); if (kBtn) kBtn.textContent = en ? '⚡ Skills' : '⚡ สกิล';
+                const aBtn = document.getElementById('mobileThumbAtkBtn'); if (aBtn) aBtn.innerHTML = `<span style="font-size:20px;">⚔️</span><span>${en ? 'Attack' : 'โจมตี'}</span>`;
+              };
+              document.getElementById('btnLangTH').addEventListener('click', () => setLang('th'));
+              document.getElementById('btnLangEN').addEventListener('click', () => setLang('en'));
+            })();
+          </script>
+          <!-- HIDDEN ASSET HOLDER (PRESERVED FOR INLINE SPRITES & MAPS, NOT SHOWN TO PLAYER) -->
+          <div id="customAssetStudio" style="display:none !important;">
             <div style="display:flex;justify-content:space-between;align-items:center;">
               <strong style="font-size:12px;color:var(--sys-cyan);">🖼️ 5-Frame Weapon Sheets & RO Asset Loader</strong>
               <span id="assetUploadStatus" style="font-size:10px;color:var(--hp-green);">✅ ซิงค์ชุดตัวละคร 5 เฟรมแล้ว</span>
@@ -3016,6 +3112,7 @@
         const isCrit = Math.random() * 100 < critChance;
         const finalDmg = isCrit ? Math.round(rawDmg * 1.65) : Math.round(rawDmg * (0.92 + Math.random() * 0.16));
 
+        if (typeof playAttackSfx === 'function') playAttackSfx(isCrit, sourceLabel);
         m.hp -= finalDmg;
         effects.push({ type: 'hit', x: m.x, y: m.y, radius: m.size + 10, color: player.equippedWeapon.color, alpha: 1 });
 
@@ -3245,6 +3342,7 @@
           }
           player.mp = Math.max(0, player.mp - 25);
           cooldowns[1] = 2.5;
+          if (typeof playSkillSfx === 'function') playSkillSfx('vital');
           setPlayerShout('Vital Strike !!');
           player.x = target.x - 28;
           player.y = target.y;
@@ -3265,6 +3363,7 @@
           if (player.mp < 35) { addLog('[SYSTEM] MP ไม่เพียงพอสำหรับ Ruler\'s Authority'); return; }
           player.mp -= 35;
           cooldowns[3] = 7.0;
+          if (typeof playSkillSfx === 'function') playSkillSfx('ruler');
           setPlayerShout("Ruler's Authority !!");
           effects.push({ type: 'magicCircle', x: player.x, y: player.y, radius: 95, color: '#00e5ff', alpha: 1.2 });
           effects.push({ type: 'ring', x: player.x, y: player.y, radius: 20, maxRadius: 230, color: '#b388ff', alpha: 1 });
@@ -3299,6 +3398,7 @@
           const anyActive = shadows.some(s => s.active !== false);
           if (anyActive) {
             shadows.forEach(s => { s.active = false; });
+            if (typeof playSkillSfx === 'function') playSkillSfx('shadow_recall');
             effects.push({ type: 'ring', x: player.x, y: player.y, radius: 72, maxRadius: 10, color: '#651fff', alpha: 1 });
             setPlayerShout('กลับเข้าสู่เงา..');
             addLog(`📥 [SHADOW RECALL] เก็บทหารเงาทั้งหมด (${shadows.length} ตน) กลับเข้าสู่เงา`, 'arise');
@@ -3308,6 +3408,7 @@
               s.x = player.x + Math.cos(idx * 1.4) * 44;
               s.y = player.y + Math.sin(idx * 1.4) * 32;
             });
+            if (typeof playSkillSfx === 'function') playSkillSfx('shadow_summon');
             effects.push({ type: 'magicCircle', x: player.x, y: player.y, radius: 78, color: '#b388ff', alpha: 1.2 });
             setPlayerShout('ออกรบ! กองทัพเงา!');
             addLog(`🌑 [SHADOW SUMMON] เรียกทหารเงาทั้งหมด (${shadows.length} ตน) ออกมาต่อสู้!`, 'arise');
@@ -3333,6 +3434,7 @@
           return;
         }
         player.mp -= 15;
+        if (typeof playSkillSfx === 'function') playSkillSfx('arise');
         const c = corpses.splice(idx, 1)[0];
         shadows.push({
           name: c.name,
@@ -3374,6 +3476,7 @@
 
         player.mp -= 25;
         cooldowns[4] = 2.0;
+        if (typeof playSkillSfx === 'function') playSkillSfx('arise');
         setPlayerShout('ARISE !! (จงตื่น)');
         effects.push({ type: 'magicCircle', x: player.x, y: player.y, radius: 85, color: '#b388ff', alpha: 1.2 });
 
@@ -3413,12 +3516,47 @@
         return best;
       }
 
+      let ariseMinimized = false;
       function updateAriseBanner() {
         const banner = document.getElementById('ariseBanner');
         const listEl = document.getElementById('individualCorpseList');
+        const restoreBtn = document.getElementById('restoreAriseBannerBtn');
+        const minCntEl = document.getElementById('minCorpseCount');
         document.getElementById('corpseCount').textContent = corpses.length;
-        if (isAriseUnlocked() && corpses.length > 0 && shadows.length < getShadowCap()) {
-          banner.classList.add('show');
+        if (minCntEl) minCntEl.textContent = corpses.length;
+
+        if (banner && !document.getElementById('minAriseBannerBtn')) {
+          const topRow = banner.firstElementChild;
+          if (topRow) {
+            const mBtn = document.createElement('button');
+            mBtn.type = 'button';
+            mBtn.id = 'minAriseBannerBtn';
+            mBtn.style.cssText = 'font:inherit;font-size:10px;font-weight:900;padding:2px 8px;border-radius:6px;border:1.2px solid var(--shadow-purple);background:rgba(101,31,255,0.32);color:#eaddff;cursor:pointer;box-shadow:0 0 8px rgba(179,136,255,0.45);';
+            mBtn.textContent = '➖ ย่อ';
+            mBtn.title = 'ย่อหน้าต่างปลุกเงาทหารไว้ใต้ปุ่มเมนู';
+            mBtn.addEventListener('click', () => {
+              ariseMinimized = true;
+              updateAriseBanner();
+            });
+            topRow.prepend(mBtn);
+          }
+          if (restoreBtn) {
+            restoreBtn.addEventListener('click', () => {
+              ariseMinimized = false;
+              updateAriseBanner();
+            });
+          }
+        }
+
+        const canArise = isAriseUnlocked() && corpses.length > 0 && shadows.length < getShadowCap();
+        if (canArise) {
+          if (ariseMinimized) {
+            banner.classList.remove('show');
+            if (restoreBtn) restoreBtn.style.display = 'block';
+          } else {
+            banner.classList.add('show');
+            if (restoreBtn) restoreBtn.style.display = 'none';
+          }
           if (listEl) {
             listEl.innerHTML = corpses.map((c, idx) => `
               <button type="button" class="sys-mini-btn" data-arise-idx="${idx}" style="font-size:11px;padding:3px 9px;border-color:${c.isBoss ? 'var(--gold)' : 'var(--shadow-purple)'};color:${c.isBoss ? 'var(--gold)' : '#eaddff'};background:rgba(15,8,34,0.92);">
@@ -3433,6 +3571,7 @@
           }
         } else {
           banner.classList.remove('show');
+          if (restoreBtn) restoreBtn.style.display = 'none';
           if (listEl) listEl.innerHTML = '';
         }
       }
@@ -3707,9 +3846,180 @@
         });
       }
 
+      let sfxAudioCtx = null;
+      function getSfxAudioCtx() {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        if (!sfxAudioCtx) sfxAudioCtx = new AC();
+        if (sfxAudioCtx.state === 'suspended') {
+          try { sfxAudioCtx.resume(); } catch (_) {}
+        }
+        return sfxAudioCtx;
+      }
+      window.addEventListener('pointerdown', () => { getSfxAudioCtx(); }, { passive: true });
+
+      let lastAtkSfxTime = 0;
+      function playAttackSfx(isCrit = false, sourceLabel = 'Player') {
+        try {
+          const ac = getSfxAudioCtx();
+          if (!ac) return;
+          const now = ac.currentTime;
+          if (now - lastAtkSfxTime < (sourceLabel === 'Shadow' ? 0.14 : 0.06)) return;
+          lastAtkSfxTime = now;
+          const isUnarmed = player.equippedWeapon && player.equippedWeapon.id === 'unarmed';
+          const vol = sourceLabel === 'Shadow' ? 0.08 : (isCrit ? 0.22 : 0.14);
+
+          // 1. Slash / Impact Sweep Oscillator
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.type = isUnarmed ? 'sine' : (isCrit ? 'sawtooth' : 'triangle');
+          const startFreq = isUnarmed ? 210 : (isCrit ? 920 : 620);
+          const endFreq = isUnarmed ? 68 : (isCrit ? 180 : 140);
+          osc.frequency.setValueAtTime(startFreq, now);
+          osc.frequency.exponentialRampToValueAtTime(endFreq, now + 0.095);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(vol, now + 0.01);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+          osc.connect(gain);
+          gain.connect(ac.destination);
+          osc.start(now);
+          osc.stop(now + 0.12);
+
+          // 2. Crisp Metallic Ring on Critical Hit
+          if (isCrit && sourceLabel === 'Player') {
+            const cOsc = ac.createOscillator();
+            const cGain = ac.createGain();
+            cOsc.type = 'square';
+            cOsc.frequency.setValueAtTime(1320, now + 0.02);
+            cOsc.frequency.exponentialRampToValueAtTime(1760, now + 0.14);
+            cGain.gain.setValueAtTime(0.001, now + 0.02);
+            cGain.gain.linearRampToValueAtTime(0.12, now + 0.035);
+            cGain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+            cOsc.connect(cGain);
+            cGain.connect(ac.destination);
+            cOsc.start(now + 0.02);
+            cOsc.stop(now + 0.17);
+          }
+        } catch (_) {}
+      }
+
+      function playSkillSfx(skillType) {
+        try {
+          const ac = getSfxAudioCtx();
+          if (!ac) return;
+          const now = ac.currentTime;
+          if (skillType === 'potion') {
+            // Healing sparkle chime (3 ascending notes)
+            [523.25, 659.25, 1046.5].forEach((freq, i) => {
+              const o = ac.createOscillator();
+              const g = ac.createGain();
+              o.type = 'sine';
+              const t0 = now + i * 0.06;
+              o.frequency.setValueAtTime(freq, t0);
+              o.frequency.exponentialRampToValueAtTime(freq * 1.06, t0 + 0.15);
+              g.gain.setValueAtTime(0.001, t0);
+              g.gain.linearRampToValueAtTime(0.16, t0 + 0.02);
+              g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.18);
+              o.connect(g); g.connect(ac.destination);
+              o.start(t0); o.stop(t0 + 0.19);
+            });
+          } else if (skillType === 'vital') {
+            // High-speed electric dagger dash + lethal pierce
+            const o1 = ac.createOscillator();
+            const g1 = ac.createGain();
+            o1.type = 'sawtooth';
+            o1.frequency.setValueAtTime(320, now);
+            o1.frequency.exponentialRampToValueAtTime(1480, now + 0.08);
+            o1.frequency.exponentialRampToValueAtTime(220, now + 0.22);
+            g1.gain.setValueAtTime(0.001, now);
+            g1.gain.linearRampToValueAtTime(0.22, now + 0.02);
+            g1.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+            o1.connect(g1); g1.connect(ac.destination);
+            o1.start(now); o1.stop(now + 0.25);
+          } else if (skillType === 'ruler') {
+            // Telekinetic gravity compression + shockwave boom
+            const o1 = ac.createOscillator();
+            const g1 = ac.createGain();
+            o1.type = 'sawtooth';
+            o1.frequency.setValueAtTime(180, now);
+            o1.frequency.exponentialRampToValueAtTime(52, now + 0.38);
+            g1.gain.setValueAtTime(0.001, now);
+            g1.gain.linearRampToValueAtTime(0.26, now + 0.04);
+            g1.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+            o1.connect(g1); g1.connect(ac.destination);
+            o1.start(now); o1.stop(now + 0.44);
+
+            const o2 = ac.createOscillator();
+            const g2 = ac.createGain();
+            o2.type = 'triangle';
+            o2.frequency.setValueAtTime(640, now + 0.05);
+            o2.frequency.exponentialRampToValueAtTime(140, now + 0.35);
+            g2.gain.setValueAtTime(0.001, now + 0.05);
+            g2.gain.linearRampToValueAtTime(0.16, now + 0.08);
+            g2.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+            o2.connect(g2); g2.connect(ac.destination);
+            o2.start(now + 0.05); o2.stop(now + 0.4);
+          } else if (skillType === 'arise' || skillType === 'shadow_summon') {
+            // Dark Monarch resonance rising chord
+            [146.83, 220.0, 293.66, 440.0].forEach((freq, i) => {
+              const o = ac.createOscillator();
+              const g = ac.createGain();
+              o.type = i % 2 === 0 ? 'sawtooth' : 'triangle';
+              const t0 = now + i * 0.055;
+              o.frequency.setValueAtTime(freq * 0.85, t0);
+              o.frequency.exponentialRampToValueAtTime(freq * 1.12, t0 + 0.28);
+              g.gain.setValueAtTime(0.001, t0);
+              g.gain.linearRampToValueAtTime(0.12, t0 + 0.04);
+              g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.32);
+              o.connect(g); g.connect(ac.destination);
+              o.start(t0); o.stop(t0 + 0.34);
+            });
+          } else if (skillType === 'shadow_recall') {
+            // Descending shadow recall swoosh
+            const o = ac.createOscillator();
+            const g = ac.createGain();
+            o.type = 'triangle';
+            o.frequency.setValueAtTime(420, now);
+            o.frequency.exponentialRampToValueAtTime(110, now + 0.22);
+            g.gain.setValueAtTime(0.001, now);
+            g.gain.linearRampToValueAtTime(0.16, now + 0.02);
+            g.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+            o.connect(g); g.connect(ac.destination);
+            o.start(now); o.stop(now + 0.25);
+          }
+        } catch (_) {}
+      }
+
+      function playPickupSfx(loot) {
+        try {
+          const ac = getSfxAudioCtx();
+          if (!ac) return;
+          const now = ac.currentTime;
+          const notes = loot && loot.isCore
+            ? (loot.coreType === 'high' ? [1046.5, 1318.5, 1568.0, 2093.0] : (loot.coreType === 'mid' ? [987.8, 1318.5, 1760.0] : [880.0, 1318.5]))
+            : [587.3, 880.0, 1174.7, 1568.0];
+          notes.forEach((freq, i) => {
+            const osc = ac.createOscillator();
+            const gain = ac.createGain();
+            osc.type = loot && loot.isCore ? 'sine' : 'triangle';
+            const t0 = now + i * 0.055;
+            osc.frequency.setValueAtTime(freq, t0);
+            osc.frequency.exponentialRampToValueAtTime(freq * 1.03, t0 + 0.14);
+            gain.gain.setValueAtTime(0.001, t0);
+            gain.gain.linearRampToValueAtTime(0.16, t0 + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.19);
+            osc.connect(gain);
+            gain.connect(ac.destination);
+            osc.start(t0);
+            osc.stop(t0 + 0.2);
+          });
+        } catch (_) {}
+      }
+
       function pickupLoot(idx) {
         if (idx < 0 || idx >= groundLoots.length) return;
         const loot = groundLoots.splice(idx, 1)[0].item;
+        playPickupSfx(loot);
         if (loot.isCore) {
           if (!player.cores) player.cores = { low: 0, mid: 0, high: 0 };
           player.cores[loot.coreType] = (player.cores[loot.coreType] || 0) + 1;
