@@ -5995,6 +5995,10 @@
         inventory.length = 0;
         groundLoots.length = 0;
         shadows.length = 0;
+        player.shards = {};
+        player.accLeft = null;
+        player.accRight = null;
+        if (window.syncAccSlotsUI) window.syncAccSlotsUI();
         player.equippedWeapon = UNARMED_WEAPON;
         gameStarted = true;
         document.getElementById('hudCharName').textContent = cname;
@@ -6046,6 +6050,9 @@
           statPoints: player.statPoints,
           stats: { ...player.stats },
           cores: { ...(player.cores || { low: 0, mid: 0, high: 0 }) },
+          shards: { ...(player.shards || {}) },
+          accLeft: player.accLeft ? { ...player.accLeft } : null,
+          accRight: player.accRight ? { ...player.accRight } : null,
           hp: Math.round(player.hp),
           mp: Math.round(player.mp),
           weaponId: player.equippedWeapon.id,
@@ -6092,6 +6099,10 @@
           mid: (data.cores && typeof data.cores.mid === 'number') ? data.cores.mid : 0,
           high: (data.cores && typeof data.cores.high === 'number') ? data.cores.high : 0
         };
+        player.shards = (data.shards && typeof data.shards === 'object') ? { ...data.shards } : {};
+        player.accLeft = data.accLeft ? { ...data.accLeft } : null;
+        player.accRight = data.accRight ? { ...data.accRight } : null;
+        if (window.syncAccSlotsUI) window.syncAccSlotsUI();
 
         inventory.length = 0;
         if (Array.isArray(data.inventory)) {
