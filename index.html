@@ -1670,6 +1670,10 @@
               <span>🗡️ 4. Rank B: ดันเจี้ยนนักโทษ (ฮอบก๊อบลิน)</span>
               <span style="color:var(--shadow-purple);">Lv.10+ • นักฆ่าคังแทชิก</span>
             </button>
+            <button type="button" class="gate-btn red-gate" data-warp-gate="redgate" style="justify-content:space-between;width:100%;">
+              <span>❄️ 5. Rank A–S: ดันเจี้ยนป่าสนหิมะ (Red Gate • 2 ชั้น)</span>
+              <span style="color:var(--danger);">Lv.20+ • Iron & Baruka</span>
+            </button>
           </div>
           <button type="button" id="closeGatePortalModalBtn" style="display:none;"></button>
         </div>
@@ -1702,9 +1706,12 @@
 
         <!-- EXIT GATE UNLOCKED BANNER (WHEN ALL MONSTERS & BOSS ARE DEFEATED) -->
         <div class="arise-prompt" id="exitGateBanner" style="top:50%;left:50%;bottom:auto;transform:translate(-50%,-50%);animation:none;padding:6px 12px;gap:6px;border-radius:10px;border-color:var(--hp-green);background:linear-gradient(135deg,rgba(6,38,28,0.95),rgba(12,68,52,0.95));flex-wrap:wrap;justify-content:center;max-width:92%;">
-          <span style="font-size:11px;font-weight:800;color:#b9f6ca;">
+          <span id="exitGateBannerTitle" style="font-size:11px;font-weight:800;color:#b9f6ca;">
             ✅ เคลียร์ดันเจี้ยน!
           </span>
+          <button type="button" class="arise-call-btn" id="nextSubFloorBtn" style="display:none;font-size:11px;padding:4px 10px;letter-spacing:0.5px;background:linear-gradient(90deg,#ff1744,#d500f9);color:#fff;">
+            ❄️ ไปชั้นที่ 2 (Ice Elves & Baruka)
+          </button>
           <button type="button" class="arise-call-btn" id="exitGateReturnBtn" style="font-size:11px;padding:4px 10px;letter-spacing:0.5px;background:linear-gradient(90deg,#00c853,#00e5ff);color:#031b10;">
             🚪 ออกจากเกตกลับเมือง
           </button>
@@ -2568,6 +2575,7 @@
         { id: 'goblin_cleaver', name: 'Shadow Goblin Cleaver (ดาบยักษ์ก๊อบลินเงา)', atk: 24, crit: 15, cost: 180, owned: false, color: '#b388ff', sheet: 'cleaver', desc: 'Base ATK +24 • ดรอปจากบอสก๊อบลิน Hobgoblin Chieftain ในถ้ำก๊อบลิน' },
         { id: 'kasaka_fang', name: "Kasaka's Venom Fang (เขี้ยวพิษของคาซาก้า)", atk: 42, crit: 12, cost: 250, owned: false, color: '#00e676', sheet: 'kasaka', desc: 'ดรอปจากคาซาก้า • โอกาสติด ⚡อัมพาต (Paralyze) & 🩸เลือดออก (ลดเลือด 1%/วิ)' },
         { id: 'knight_killer', name: 'Knight Killer (มีดสังหารอัศวิน)', atk: 85, crit: 18, cost: 650, owned: false, color: '#ff9100', sheet: 'kasaka', desc: 'เจาะเกราะมอนสเตอร์ระดับสูงในปราสาทอสูร' },
+        { id: 'baruka_dagger', name: "มีดสั้นของบารูก้า (Baruka's Dagger)", atk: 110, crit: 22, agiBonus: 10, aspdBonus: 12, cost: 1650, owned: false, color: '#00e5ff', sheet: 'kasaka', desc: 'ดรอปจาก (Baruka) หัวหน้าเผ่าไอซ์เอลฟ์ เท่านั้น • ATK +110, AGI +10 / มีน้ำหนักเบาพิเศษช่วยเพิ่มความเร็วในการโจมตี' },
         { id: 'kang_daggers', name: "มีดสั้นคู่ของคังแทชิก (Kang Tae-Shik's Dual Daggers)", atk: 125, crit: 24, agiBonus: 15, cost: 1150, owned: false, color: '#b388ff', sheet: 'kasaka', desc: 'ดรอปจากนักฆ่าคังแทชิก • เพิ่มค่า AGI +15 และปลดล็อกสกิล [👻 ล่องหน / Stealth]' },
         { id: 'demon_king', name: "Demon King's Shortsword (ดาบสั้นราชาอสูร)", atk: 155, crit: 28, cost: 1400, owned: false, color: '#b388ff', sheet: 'cleaver', desc: 'อาวุธระดับ S-Rank ของราชาอสูร Baran สายฟ้าสีม่วง' },
         { id: 'kamish_wrath', name: "Kamish's Wrath (ความพิโรธของคามิช)", atk: 290, crit: 40, cost: 3000, owned: false, color: '#ff1744', sheet: 'kasaka', desc: 'อาวุธระดับจักรพรรดิที่ทรงพลังที่สุดในโลก' }
@@ -3430,14 +3438,41 @@
         updateUI();
       }
 
+      const SHARD_LABELS = {
+        'Shadow Goblin': 'ก๊อบลินถ้ำหิน',
+        'Shadow Torch Goblin': 'ก๊อบลินคบเพลิง',
+        'Shadow Hobgoblin Chief': 'Hobgoblin Chieftain',
+        'Shadow Fang Wolf': 'หมาป่าเขี้ยวเหล็ก',
+        'Shadow Alpha Wolf': 'หมาป่าเขี้ยวเหล็กจ่าฝูง',
+        'Shadow Serpent Kasaka': 'อสรพิษยักษ์สีคราม คาซาก้า',
+        'Shadow Cave Insect': 'แมลงถ้ำพิษ',
+        'Shadow Armored Bug': 'แมลงเกราะเหล็ก',
+        'Shadow Giant Arachnid': 'แมงมุมยักษ์',
+        'Shadow Hobgoblin': 'ฮอบก๊อบลิน',
+        'Shadow Hobgoblin Warrior': 'ฮอบก๊อบลินนักรบ',
+        'Shadow Kang Tae-Shik': 'นักฆ่าคังแทชิก'
+      };
+      function getShardLabel(sName, origName) {
+        if (SHARD_LABELS[sName]) return SHARD_LABELS[sName];
+        if (origName) return origName.replace(/^MVP:\s*/, '').split(' (')[0].split(' [')[0].trim();
+        return sName;
+      }
+      player.shards = player.shards || {};
+
       function extractSingleCorpse(idx) {
         if (!isAriseUnlocked()) {
           useSkill(4);
           return;
         }
+        if (!player.shards) player.shards = {};
         const cap = getShadowCap();
         if (idx < 0 || idx >= corpses.length) return;
-        if (shadows.length >= cap) {
+        const cPeek = corpses[idx];
+        const maxType = cPeek.isBoss ? 1 : 4;
+        const sameTypeCnt = shadows.filter(s => s.name === cPeek.name).length;
+        const toShard = sameTypeCnt >= maxType;
+
+        if (!toShard && shadows.length >= cap) {
           addLog(`[SYSTEM] กองทัพเงาเต็มความจุแล้ว (${cap}/${cap} ตน) อัปค่า INT หรือเลื่อนขั้นอาชีพ!`, 'arise');
           return;
         }
@@ -3448,22 +3483,34 @@
         player.mp -= 15;
         if (typeof playSkillSfx === 'function') playSkillSfx('arise');
         const c = corpses.splice(idx, 1)[0];
-        shadows.push({
-          name: c.name,
-          x: c.x,
-          y: c.y,
-          atk: c.atk,
-          isBoss: c.isBoss,
-          atkTimer: 0
-        });
-        setPlayerShout(`ARISE: ${c.name}!`);
-        effects.push({ type: 'magicCircle', x: c.x, y: c.y, radius: 55, color: '#b388ff', alpha: 1.2 });
-        effects.push({ type: 'ring', x: c.x, y: c.y, radius: 8, maxRadius: 75, color: '#b388ff', alpha: 1 });
-        addFloatingText(c.x, c.y - 22, `ARISE: ${c.name}!`, '#b388ff', 15, true);
-        showSystemPopup('ARISE // ปลุกทหารเงาสำเร็จ', `${c.origName || c.name} ตื่นขึ้นเป็น "${c.name}"!`);
-        addLog(`🌑 [ARISE] เลือกปลุกร่าง "${c.origName || c.name}" ขึ้นมาเป็นทหารเงา "${c.name}" สำเร็จ!`, 'arise');
+        const sLbl = getShardLabel(c.name, c.origName);
+
+        if (toShard) {
+          player.shards[c.name] = (player.shards[c.name] || 0) + 1;
+          effects.push({ type: 'ring', x: c.x, y: c.y, radius: 8, maxRadius: 68, color: '#00e5ff', alpha: 1 });
+          addFloatingText(c.x, c.y - 22, `⛏️ +1 ชิ้นส่วนอัพแรงค์ ${sLbl}!`, '#00e5ff', 14, true);
+          showSystemPopup('⛏️ ได้รับชิ้นส่วนอัพแรงค์!', `${c.name} ครบ ${maxType} ตัวแล้ว ➔ ได้รับ "ชิ้นส่วนอัพแรงค์ ${sLbl}" ×1 (มี ${player.shards[c.name]} ชิ้น)`);
+          addLog(`⛏️ [SHARD] เงา "${c.name}" ครบ ${maxType} ตัวแล้ว! สกัดได้ "ชิ้นส่วนอัพแรงค์ ${sLbl}" ×1 เข้ากระเป๋า!`, 'loot');
+        } else {
+          shadows.push({
+            name: c.name,
+            x: c.x,
+            y: c.y,
+            atk: c.atk,
+            isBoss: c.isBoss,
+            floorTier: c.floorTier || getGateFloorTier(),
+            atkTimer: 0
+          });
+          setPlayerShout(`ARISE: ${c.name}!`);
+          effects.push({ type: 'magicCircle', x: c.x, y: c.y, radius: 55, color: '#b388ff', alpha: 1.2 });
+          effects.push({ type: 'ring', x: c.x, y: c.y, radius: 8, maxRadius: 75, color: '#b388ff', alpha: 1 });
+          addFloatingText(c.x, c.y - 22, `ARISE: ${c.name} (${sameTypeCnt + 1}/${maxType})!`, '#b388ff', 15, true);
+          showSystemPopup('ARISE // ปลุกทหารเงาสำเร็จ', `${sLbl} ตื่นขึ้นเป็น "${c.name}" (${sameTypeCnt + 1}/${maxType} ตัว)!`);
+          addLog(`🌑 [ARISE] ปลุกร่าง "${sLbl}" เป็นทหารเงา "${c.name}" (${sameTypeCnt + 1}/${maxType} ตัว) สำเร็จ!`, 'arise');
+        }
         updateAriseBanner();
         renderShadows();
+        renderShop();
         updateUI();
       }
 
@@ -3472,17 +3519,48 @@
           useSkill(4);
           return;
         }
+        if (!player.shards) player.shards = {};
         const cap = getShadowCap();
         if (corpses.length === 0) {
           addLog('[SYSTEM] ยังไม่มีร่างมอนสเตอร์บนพื้น สังหารศัตรูก่อนแล้วค่อยกด ARISE!', 'arise');
           return;
         }
-        if (shadows.length >= cap) {
-          addLog(`[SYSTEM] กองทัพเงาเต็มความจุแล้ว (${cap}/${cap} ตน) อัปค่า INT หรือเลื่อนขั้นอาชีพเพื่อเพิ่มความจุ!`, 'arise');
-          return;
-        }
         if (player.mp < 25) {
           addLog('[SYSTEM] MP ไม่เพียงพอสำหรับสกัดเงา (ต้องการ 25 MP)');
+          return;
+        }
+
+        let extracted = 0, shardCount = 0;
+        for (let i = corpses.length - 1; i >= 0; i--) {
+          const c = corpses[i];
+          const maxType = c.isBoss ? 1 : 4;
+          const sameCnt = shadows.filter(s => s.name === c.name).length;
+          if (sameCnt >= maxType) {
+            corpses.splice(i, 1);
+            const sLbl = getShardLabel(c.name, c.origName);
+            player.shards[c.name] = (player.shards[c.name] || 0) + 1;
+            effects.push({ type: 'ring', x: c.x, y: c.y, radius: 8, maxRadius: 65, color: '#00e5ff', alpha: 1 });
+            addFloatingText(c.x, c.y - 20, `⛏️ +1 ชิ้นส่วนอัพแรงค์ ${sLbl}!`, '#00e5ff', 13, true);
+            shardCount++;
+          } else if (shadows.length < cap) {
+            corpses.splice(i, 1);
+            shadows.push({
+              name: c.name,
+              x: c.x,
+              y: c.y,
+              atk: c.atk,
+              isBoss: c.isBoss,
+              floorTier: c.floorTier || getGateFloorTier(),
+              atkTimer: 0
+            });
+            effects.push({ type: 'ring', x: c.x, y: c.y, radius: 8, maxRadius: 75, color: '#b388ff', alpha: 1 });
+            addFloatingText(c.x, c.y - 20, `ARISE (${sameCnt + 1}/${maxType})!`, '#b388ff', 16, true);
+            extracted++;
+          }
+        }
+
+        if (extracted === 0 && shardCount === 0) {
+          addLog(`[SYSTEM] กองทัพเงาเต็มความจุแล้ว (${cap}/${cap} ตน) อัปค่า INT หรือเลื่อนขั้นอาชีพเพื่อเพิ่มความจุ!`, 'arise');
           return;
         }
 
@@ -3492,26 +3570,11 @@
         setPlayerShout('ARISE !! (จงตื่น)');
         effects.push({ type: 'magicCircle', x: player.x, y: player.y, radius: 85, color: '#b388ff', alpha: 1.2 });
 
-        let extracted = 0;
-        while (corpses.length > 0 && shadows.length < cap) {
-          const c = corpses.shift();
-          shadows.push({
-            name: c.name,
-            x: c.x,
-            y: c.y,
-            atk: c.atk,
-            isBoss: c.isBoss,
-            atkTimer: 0
-          });
-          effects.push({ type: 'ring', x: c.x, y: c.y, radius: 8, maxRadius: 75, color: '#b388ff', alpha: 1 });
-          addFloatingText(c.x, c.y - 20, 'ARISE!', '#b388ff', 17, true);
-          extracted++;
-        }
-
-        showSystemPopup('ARISE // จงตื่น', `สกัดทหารเงาสำเร็จ +${extracted} ตน เข้าสู่กองทัพเงา!`);
-        addLog(`🌑 [SHADOW EXTRACTION] "จงตื่น (ARISE)!" สกัดทหารเงาสำเร็จ ${extracted} ตน!`, 'arise');
+        showSystemPopup('ARISE // จงตื่น', `ปลุกทหารเงา +${extracted} ตน • สกัดชิ้นส่วนอัพแรงค์ +${shardCount} ชิ้น!`);
+        addLog(`🌑 [SHADOW EXTRACTION] ปลุกทหารเงา +${extracted} ตน และได้ชิ้นส่วนอัพแรงค์ +${shardCount} ชิ้น!`, 'arise');
         updateAriseBanner();
         renderShadows();
+        renderShop();
         updateUI();
       }
 
@@ -3560,7 +3623,7 @@
           }
         }
 
-        const canArise = isAriseUnlocked() && corpses.length > 0 && shadows.length < getShadowCap();
+        const canArise = isAriseUnlocked() && corpses.length > 0 && (shadows.length < getShadowCap() || corpses.some(c => shadows.filter(s => s.name === c.name).length >= (c.isBoss ? 1 : 4)));
         if (canArise) {
           if (ariseMinimized) {
             banner.classList.remove('show');
@@ -3570,11 +3633,16 @@
             if (restoreBtn) restoreBtn.style.display = 'none';
           }
           if (listEl) {
-            listEl.innerHTML = corpses.map((c, idx) => `
-              <button type="button" class="sys-mini-btn" data-arise-idx="${idx}" style="font-size:11px;padding:3px 9px;border-color:${c.isBoss ? 'var(--gold)' : 'var(--shadow-purple)'};color:${c.isBoss ? 'var(--gold)' : '#eaddff'};background:rgba(15,8,34,0.92);">
-                ${c.isBoss ? '👑 ' : '🌑 '}ปลุก: ${c.origName || c.name} ➔ ${c.name}
-              </button>
-            `).join('');
+            listEl.innerHTML = corpses.map((c, idx) => {
+              const maxT = c.isBoss ? 1 : 4;
+              const curT = shadows.filter(s => s.name === c.name).length;
+              const isShard = curT >= maxT;
+              const sLbl = getShardLabel(c.name, c.origName);
+              return `
+              <button type="button" class="sys-mini-btn" data-arise-idx="${idx}" style="font-size:10.5px;padding:3px 9px;border-color:${isShard ? 'var(--sys-cyan)' : (c.isBoss ? 'var(--gold)' : 'var(--shadow-purple)')};color:${isShard ? 'var(--sys-cyan)' : (c.isBoss ? 'var(--gold)' : '#eaddff')};background:rgba(15,8,34,0.92);">
+                ${isShard ? `⛏️ สกัดชิ้นส่วนอัพแรงค์ ${sLbl}` : `${c.isBoss ? '👑 ' : '🌑 '}ปลุก: ${sLbl} (${curT}/${maxT})`}
+              </button>`;
+            }).join('');
             listEl.querySelectorAll('[data-arise-idx]').forEach(btn => {
               btn.addEventListener('click', () => {
                 extractSingleCorpse(parseInt(btn.getAttribute('data-arise-idx'), 10));
@@ -3721,6 +3789,7 @@
       function renderShadows() {
         const container = document.getElementById('shadowListContainer');
         if (!player.cores) player.cores = { low: 0, mid: 0, high: 0 };
+        if (!player.shards) player.shards = {};
         const coreBarHtml = `
           <div style="display:flex;justify-content:space-between;align-items:center;padding:5px 8px;background:rgba(4,12,28,0.9);border:1px solid rgba(0,229,255,0.35);border-radius:6px;font-size:9.5px;margin-bottom:4px;">
             <span style="color:#38bdf8;font-weight:800;">🔹 ต่ำ: ${player.cores.low || 0}</span>
@@ -3730,15 +3799,14 @@
         if (shadows.length === 0) {
           container.innerHTML = coreBarHtml + `
             <div style="text-align:center;padding:18px 12px;color:var(--muted);font-size:11px;border:1px dashed rgba(179,136,255,0.3);border-radius:8px;">
-              ยังไม่มีทหารเงาในกองทัพ<br>สังหารมอนสเตอร์แล้วกด <strong>ARISE (จงตื่น)</strong>!
+              ยังไม่มีทหารเงาในกองทัพ<br>สังหารมอนสเตอร์แล้วกด <strong>ARISE (จงตื่น)</strong>! (ลูกน้องสูงสุด 4 ตัว/ชนิด • บอส 1 ตัว/ชนิด)
             </div>`;
           return;
         }
-        const rankCounts = {};
+        const typeCounts = {};
         shadows.forEach(s => {
           calcShadowAtk(s);
-          const fKey = `${s.name}__${s.rank}`;
-          rankCounts[fKey] = (rankCounts[fKey] || 0) + 1;
+          typeCounts[s.name] = (typeCounts[s.name] || 0) + 1;
         });
 
         container.innerHTML = coreBarHtml + shadows.map((s, idx) => {
@@ -3746,23 +3814,26 @@
           const rkObj = WEAPON_RANKS.find(x => x.rank === s.rank) || WEAPON_RANKS[0];
           const expPct = s.lv >= 100 ? 100 : Math.min(100, Math.round((s.exp / Math.max(1, s.expNext)) * 100));
           const fCost = SHADOW_FUSE_COSTS[s.rank];
-          const sameCnt = rankCounts[`${s.name}__${s.rank}`] || 0;
-          const canFuse = sameCnt >= 3 && s.rank !== 'SSS' && fCost;
+          const sLbl = getShardLabel(s.name);
+          const myShards = player.shards[s.name] || 0;
+          const reqShards = Math.pow(3, Math.max(1, SHADOW_RANKS.indexOf(s.rank) + 1));
+          const canFuse = s.rank !== 'SSS' && fCost;
           const nextRank = SHADOW_RANKS[Math.min(SHADOW_RANKS.length - 1, SHADOW_RANKS.indexOf(s.rank) + 1)];
-          const hasMats = fCost && player.gold >= fCost.gold && (player.cores[fCost.type] || 0) >= fCost.amt;
+          const hasMats = fCost && myShards >= reqShards && player.gold >= fCost.gold && (player.cores[fCost.type] || 0) >= fCost.amt;
+          const maxPerType = s.isBoss ? 1 : 4;
           return `
             <div class="shadow-card" style="flex-direction:column;align-items:stretch;gap:5px;opacity:${isAct ? '1' : '0.72'};border-color:${isAct ? rkObj.color : 'rgba(148,163,184,0.3)'};">
               <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
                 <div style="min-width:0;flex:1;">
                   <div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;">
                     <span style="background:${rkObj.color};color:#040814;font-weight:900;font-size:8.5px;padding:1px 5px;border-radius:3px;">Rank ${s.rank}</span>
-                    <span style="background:rgba(0,229,255,0.16);border:1px solid rgba(0,229,255,0.4);color:var(--sys-cyan);font-weight:800;font-size:8.5px;padding:0 4px;border-radius:3px;">ชั้นที่ ${s.floorTier}</span>
+                    <span style="background:rgba(0,229,255,0.16);border:1px solid rgba(0,229,255,0.4);color:var(--sys-cyan);font-weight:800;font-size:8.5px;padding:0 4px;border-radius:3px;">${typeCounts[s.name] || 1}/${maxPerType} ตัว</span>
                     <span class="shadow-title" style="color:#fff;">${s.isBoss ? '👑 ' : '🌑 '}${s.name}</span>
                   </div>
                   <div class="shadow-sub" style="margin-top:2px;">
                     <strong style="color:var(--gold);">Lv.${s.lv}/100</strong> (${s.lv >= 100 ? 'MAX' : `EXP ${expPct}%`}) • <strong style="color:var(--sys-cyan);">ATK ${s.atk}</strong> • <span style="color:${isAct ? 'var(--hp-green)' : 'var(--muted)'};">${isAct ? '🟢 ออกรบ' : '🟣 ในเงา'}</span>
                   </div>
-                  ${fCost ? `<div style="font-size:8.5px;color:#94a3b8;margin-top:1px;">เลื่อนเป็น Rank ${nextRank}: ${s.name} [${s.rank}] (${sameCnt}/3 ตน) + 🪙${fCost.gold}G + ${fCost.label}</div>` : ''}
+                  ${fCost ? `<div style="font-size:8.5px;color:#94a3b8;margin-top:1px;">อัพเป็น Rank ${nextRank}: ⛏️ชิ้นส่วนอัพแรงค์ ${sLbl} (${myShards}/${reqShards}) + 🪙${fCost.gold}G + ${fCost.label}</div>` : ''}
                 </div>
                 <div style="display:flex;gap:4px;flex-shrink:0;">
                   <button class="sys-mini-btn" data-toggle-shadow="${idx}" style="font-size:9.5px;padding:3px 7px;border-color:var(--shadow-purple);color:#eaddff;">
@@ -3772,8 +3843,8 @@
                 </div>
               </div>
               ${canFuse ? `
-                <button type="button" class="ro-btn-primary" data-fuse-shadow="${idx}" style="width:100%;padding:4px 8px !important;font-size:9.5px !important;background:${hasMats ? 'linear-gradient(90deg,#7c4dff,#d500f9)' : 'rgba(30,41,59,0.9)'};border-color:${hasMats ? '#fff' : 'var(--danger)'};">
-                  🔥 ผสม ${s.name} [${s.rank}] 3 ตน ➔ [Rank ${nextRank}] (🪙${fCost.gold}G + ${fCost.label})
+                <button type="button" class="ro-btn-primary" data-fuse-shadow="${idx}" style="width:100%;padding:4px 8px !important;font-size:9.5px !important;background:${hasMats ? 'linear-gradient(90deg,#7c4dff,#d500f9)' : 'rgba(30,41,59,0.9)'};border-color:${hasMats ? '#fff' : 'rgba(148,163,184,0.4)'};">
+                  🔥 อัพแรงค์ ➔ [Rank ${nextRank}] (⛏️ชิ้นส่วน ${myShards}/${reqShards} + 🪙${fCost.gold}G + ${fCost.label})
                 </button>
               ` : ''}
             </div>
@@ -3789,39 +3860,29 @@
             const rIdx = SHADOW_RANKS.indexOf(curRank);
             const fCost = SHADOW_FUSE_COSTS[curRank];
             if (rIdx < 0 || rIdx >= SHADOW_RANKS.length - 1 || !fCost) return;
+            const sLbl = getShardLabel(target.name);
+            const myShards = (player.shards && player.shards[target.name]) || 0;
+            const reqShards = Math.pow(3, rIdx + 1);
 
-            if (player.gold < fCost.gold || (player.cores[fCost.type] || 0) < fCost.amt) {
-              showSystemPopup('⚠️ วัตถุดิบเลื่อนแรงก์ไม่พอ!', `ต้องการ 🪙${fCost.gold} Gold และ ${fCost.label} เพื่อเลื่อนเป็น Rank ${SHADOW_RANKS[rIdx + 1]}`);
-              addLog(`⚠️ [SHADOW FUSION] Gold หรือหินเวทไม่พอ! (ต้องการ 🪙${fCost.gold}G + ${fCost.label})`, 'arise');
+            if (myShards < reqShards || player.gold < fCost.gold || (player.cores[fCost.type] || 0) < fCost.amt) {
+              showSystemPopup('⚠️ วัตถุดิบเลื่อนแรงก์ไม่พอ!', `ต้องใช้ "ชิ้นส่วนอัพแรงค์ ${sLbl}" ×${reqShards} (มี ${myShards}), 🪙${fCost.gold}G และ ${fCost.label}`);
+              addLog(`⚠️ [SHADOW UPGRADE] ต้องใช้ "ชิ้นส่วนอัพแรงค์ ${sLbl}" ×${reqShards} (มี ${myShards}) + 🪙${fCost.gold}G + ${fCost.label}!`, 'arise');
               return;
             }
 
-            // Require 2 other shadows of the EXACT SAME NAME and SAME RANK
-            const candidates = shadows
-              .map((sh, i) => ({ sh, i }))
-              .filter(x => x.i !== targetIdx && x.sh.name === target.name && (x.sh.rank || 'E') === curRank)
-              .sort((a, b) => (a.sh.lv || 1) - (b.sh.lv || 1));
-            if (candidates.length < 2) {
-              addLog(`[SYSTEM] ต้องใช้ทหารเงา "${target.name}" [Rank ${curRank}] ชื่อเดียวกัน 3 ตนเพื่อผสมเลื่อนแรงก์!`, 'arise');
-              return;
-            }
+            player.shards[target.name] -= reqShards;
             player.gold -= fCost.gold;
             player.cores[fCost.type] -= fCost.amt;
-            const mat1 = candidates[0];
-            const mat2 = candidates[1];
-            target.lv = Math.max(target.lv || 1, mat1.sh.lv || 1, mat2.sh.lv || 1);
             target.rank = SHADOW_RANKS[rIdx + 1];
             calcShadowAtk(target);
-
-            // Remove the 2 consumed shadows in descending index order
-            [mat1.i, mat2.i].sort((a, b) => b - a).forEach(remIdx => shadows.splice(remIdx, 1));
 
             effects.push({ type: 'magicCircle', x: player.x, y: player.y, radius: 75, color: '#d500f9', alpha: 1.3 });
             effects.push({ type: 'ring', x: player.x, y: player.y, radius: 10, maxRadius: 110, color: '#b388ff', alpha: 1 });
             addFloatingText(player.x, player.y - 30, `🔥 ${target.name} ➔ [Rank ${target.rank}]!`, '#b388ff', 15, true);
-            showSystemPopup(`🔥 SHADOW RANK UP: [Rank ${target.rank}]`, `ผสมเงา 3 ตนสำเร็จ! ${target.name} (ชั้นที่ ${target.floorTier}) เลื่อนเป็น Rank ${target.rank} • ATK ${target.atk}`);
-            addLog(`🔥 [SHADOW FUSION] ใช้เงา [Rank ${curRank}] 3 ตน + 🪙${fCost.gold}G + ${fCost.label} เลื่อน "${target.name}" (ชั้นที่ ${target.floorTier}) เป็น [Rank ${target.rank}] (Lv.${target.lv}, ATK ${target.atk})!`, 'arise');
+            showSystemPopup(`🔥 SHADOW RANK UP: [Rank ${target.rank}]`, `ใช้ชิ้นส่วนอัพแรงค์ ${sLbl} ×${reqShards} สำเร็จ! ${target.name} เลื่อนเป็น Rank ${target.rank} • ATK ${target.atk}`);
+            addLog(`🔥 [SHADOW RANK UP] ใช้ "ชิ้นส่วนอัพแรงค์ ${sLbl}" ×${reqShards} + 🪙${fCost.gold}G + ${fCost.label} เลื่อน "${target.name}" เป็น [Rank ${target.rank}] (ATK ${target.atk})!`, 'arise');
             renderShadows();
+            renderShop();
             updateUI();
             updateAriseBanner();
           });
