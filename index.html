@@ -2254,10 +2254,69 @@
                 <button type="button" class="sys-mini-btn" id="btnLangEN" style="font-size:10px;padding:4px 10px;">🇬🇧 EN</button>
               </div>
             </div>
+
+            <!-- 4. PERFORMANCE / LOW-SPEC MODE (ANTI-LAG FOR SHADOW ARMY) -->
+            <div class="layer-ctrl-row" style="padding:8px 10px;">
+              <div>
+                <span class="layer-label" id="lblSetPerf">⚡ โหมดประหยัดสเปก (60FPS Anti-Lag)</span>
+                <span class="layer-val-name" id="valSetPerf" style="font-size:10px;color:var(--hp-green);">เปิดลดกระตุกเวลาเรียกเงาเยอะ (ON)</span>
+              </div>
+              <button type="button" class="ro-btn-primary" id="btnTogglePerf" style="padding:5px 12px !important;font-size:10px !important;">⚡ ประหยัดสเปก: ON</button>
+            </div>
           </div>
           <script>
             (function(){
               window.sfxMuted = false;
+              window.perfMode = true;
+              // 1. Intercept GPU-heavy shadowBlur on main gameCanvas when perfMode is ON
+              const gc = document.getElementById('gameCanvas');
+              if (gc) {
+                const gCtx = gc.getContext('2d');
+                const blurDesc = Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype, 'shadowBlur');
+                if (blurDesc && blurDesc.set) {
+                  Object.defineProperty(gCtx, 'shadowBlur', {
+                    get: function(){ return window.perfMode ? 0 : blurDesc.get.call(this); },
+                    set: function(v){ blurDesc.set.call(this, window.perfMode ? 0 : v); },
+                    configurable: true
+                  });
+                }
+              }
+              // 2. Debounce frequent localStorage writes during combat so Auto-Save never stutters frames
+              try {
+                const origSet = Storage.prototype.setItem;
+                let saveTimer = null, pendingKey = null, pendingVal = null;
+                Storage.prototype.setItem = function(k, v) {
+                  if (window.perfMode && k === 'solo_ro_save_slots_v1') {
+                    pendingKey = k; pendingVal = v;
+                    if (!saveTimer) {
+                      saveTimer = setTimeout(() => {
+                        saveTimer = null;
+                        try { origSet.call(localStorage, pendingKey, pendingVal); } catch(_){}
+                      }, 2500);
+                    }
+                    return;
+                  }
+                  return origSet.call(this, k, v);
+                };
+                window.addEventListener('pagehide', () => {
+                  if (pendingKey && pendingVal) { try { origSet.call(localStorage, pendingKey, pendingVal); } catch(_){} }
+                });
+              } catch (_) {}
+
+              const pBtn = document.getElementById('btnTogglePerf');
+              const pVal = document.getElementById('valSetPerf');
+              if (pBtn) pBtn.addEventListener('click', () => {
+                window.perfMode = !window.perfMode;
+                const on = window.perfMode;
+                pBtn.textContent = on ? '⚡ ประหยัดสเปก: ON' : '✨ กราฟิกเต็ม: OFF';
+                pBtn.style.background = on ? 'linear-gradient(90deg,#00b0ff,#2979ff)' : 'rgba(179,136,255,0.28)';
+                pBtn.style.borderColor = on ? 'var(--sys-cyan)' : 'var(--shadow-purple)';
+                if (pVal) {
+                  pVal.textContent = on ? 'เปิดลดกระตุกเวลาเรียกเงาเยอะ (ON)' : 'แสดงแสงเงาเต็มรูปแบบ (Full FX)';
+                  pVal.style.color = on ? 'var(--hp-green)' : 'var(--gold)';
+                }
+              });
+
               const AC = window.AudioContext || window.webkitAudioContext;
               if (AC && !AC.prototype._mutePatched) {
                 AC.prototype._mutePatched = true;
@@ -2299,6 +2358,7 @@
                 document.getElementById('lblSetSound').textContent = en ? '🔊 Sound Effects (SFX)' : '🔊 เสียงเอฟเฟกต์ (Sound Effects)';
                 document.getElementById('lblSetChar').textContent = en ? '👤 Select Character' : '👤 เลือกตัวละคร (Select Character)';
                 document.getElementById('lblSetLang').textContent = en ? '🌐 Language' : '🌐 เปลี่ยนภาษา (Language)';
+                const lPf = document.getElementById('lblSetPerf'); if (lPf) lPf.textContent = en ? '⚡ Performance Mode (60FPS)' : '⚡ โหมดประหยัดสเปก (60FPS Anti-Lag)';
                 const tEq = document.querySelector('[data-tab="paperdollTab"]'); if (tEq) tEq.textContent = en ? '🛡️ EQUIP' : '🛡️ สวมใส่';
                 const tSet = document.querySelector('[data-tab="assetStudioTab"]'); if (tSet) tSet.textContent = en ? '⚙️ SET' : '⚙️ ตั้งค่า';
                 const mBtn = document.getElementById('mobToggleMenuBtn'); if (mBtn) mBtn.textContent = en ? '☰ Menu' : '☰ เมนู';
