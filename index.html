@@ -1705,34 +1705,34 @@
         </div>
 
         <!-- EXIT GATE UNLOCKED BANNER (WHEN ALL MONSTERS & BOSS ARE DEFEATED) -->
-        <div class="arise-prompt" id="exitGateBanner" style="top:50%;left:50%;bottom:auto;transform:translate(-50%,-50%);animation:none;padding:6px 12px;gap:6px;border-radius:10px;border-color:var(--hp-green);background:linear-gradient(135deg,rgba(6,38,28,0.95),rgba(12,68,52,0.95));flex-wrap:wrap;justify-content:center;max-width:92%;">
-          <span id="exitGateBannerTitle" style="font-size:11px;font-weight:800;color:#b9f6ca;">
+        <div class="arise-prompt" id="exitGateBanner" style="top:30%;left:50%;bottom:auto;transform:translate(-50%,-50%);animation:none;padding:8px 12px;gap:6px;border-radius:8px;border:1.5px solid rgba(180,235,255,0.75);border-top:2px solid #d500f9;border-bottom:2px solid #d500f9;background:radial-gradient(circle at 50% 35%,rgba(56,20,104,0.96),rgba(11,7,26,0.98));box-shadow:0 0 18px rgba(213,0,249,0.45),inset 0 0 16px rgba(179,136,255,0.25);flex-wrap:wrap;justify-content:center;width:min(310px,84vw);z-index:11;">
+          <span id="exitGateBannerTitle" style="font-size:11px;font-weight:900;color:#eaddff;text-shadow:0 0 8px #d500f9;width:100%;text-align:center;">
             ✅ เคลียร์ดันเจี้ยน!
           </span>
-          <button type="button" class="arise-call-btn" id="nextSubFloorBtn" style="display:none;font-size:11px;padding:4px 10px;letter-spacing:0.5px;background:linear-gradient(90deg,#ff1744,#d500f9);color:#fff;">
+          <button type="button" class="arise-call-btn" id="nextSubFloorBtn" style="display:none;font-size:10.5px;padding:4px 10px;letter-spacing:0.5px;background:linear-gradient(90deg,#7c4dff,#d500f9);border-color:#00e5ff;color:#fff;">
             ❄️ ไปชั้นที่ 2 (Ice Elves & Baruka)
           </button>
-          <button type="button" class="arise-call-btn" id="exitGateReturnBtn" style="font-size:11px;padding:4px 10px;letter-spacing:0.5px;background:linear-gradient(90deg,#00c853,#00e5ff);color:#031b10;">
-            🚪 ออกจากเกตกลับเมือง
+          <button type="button" class="arise-call-btn" id="exitGateReturnBtn" style="font-size:10.5px;padding:4px 10px;letter-spacing:0.5px;background:linear-gradient(90deg,#651fff,#b388ff);border-color:rgba(180,235,255,0.85);color:#fff;">
+            🚪 กลับเมือง
           </button>
-          <button type="button" class="sys-mini-btn" id="replayDungeonBtn" style="padding:4px 8px;font-size:10px;">
+          <button type="button" class="sys-mini-btn" id="replayDungeonBtn" style="padding:4px 10px;font-size:10.5px;border-color:#d500f9;background:rgba(40,16,78,0.9);color:#eaddff;">
             🔄 ลงซ้ำ
           </button>
           <button type="button" class="win-close-top-btn" onclick="document.getElementById('exitGateBanner').classList.remove('show')">✕ ปิด</button>
         </div>
 
         <!-- ARISE PROMPT OVERLAY (INDIVIDUAL & ALL EXTRACTION) -->
-        <div class="arise-prompt" id="ariseBanner" style="flex-direction:column;border-radius:14px;padding:8px 14px;gap:6px;max-width:92%;">
-          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:space-between;width:100%;">
-            <span style="font-size:11px;font-weight:700;color:#eaddff;">
+        <div class="arise-prompt" id="ariseBanner" style="top:53%;bottom:auto;transform:translateX(-50%);animation:none;flex-direction:column;border-radius:10px;padding:7px 10px;gap:5px;width:min(310px,84vw);max-width:84vw;max-height:28dvh;overflow:hidden;z-index:10;">
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:space-between;width:100%;flex-shrink:0;">
+            <span style="font-size:10.5px;font-weight:800;color:#eaddff;">
               🔮 ปลุกทหารเงา: <span id="corpseCount">0</span> ร่าง
             </span>
-            <div style="display:flex;align-items:center;gap:6px;margin-left:auto;">
-              <button class="arise-call-btn" id="ariseBannerBtn" style="font-size:11px;padding:3px 10px;">ARISE ทั้งหมด</button>
+            <div style="display:flex;align-items:center;gap:5px;margin-left:auto;">
+              <button class="arise-call-btn" id="ariseBannerBtn" style="font-size:10px;padding:3px 9px;">ARISE ทั้งหมด</button>
               <button type="button" class="win-close-top-btn" id="closeAriseBannerBtn">✕ ปิด</button>
             </div>
           </div>
-          <div id="individualCorpseList" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;"></div>
+          <div id="individualCorpseList" style="display:flex;flex-wrap:wrap;gap:5px;justify-content:center;width:100%;max-height:17dvh;overflow-y:auto;padding-right:2px;"></div>
         </div>
 
         <!-- PLAYER DEATH -> RETURN TO TOWN MODAL -->
@@ -3486,7 +3486,14 @@
           GATES.redgate.name = cfg.name;
           GATES.redgate.mobs = cfg.mobs;
           GATES.redgate.boss = cfg.boss;
+          dungeonRun._ironSpawned = false;
         };
+        const rplBtn = document.getElementById('replayDungeonBtn');
+        if (rplBtn) {
+          rplBtn.addEventListener('click', () => {
+            if (currentGate.id === 'redgate') applySubFloor(1);
+          }, true);
+        }
         const nxtBtn = document.getElementById('nextSubFloorBtn');
         if (nxtBtn) {
           nxtBtn.addEventListener('click', () => {
