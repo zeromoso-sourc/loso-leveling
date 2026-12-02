@@ -1709,17 +1709,18 @@
         </div>
 
         <!-- EXIT GATE UNLOCKED BANNER (WHEN ALL MONSTERS & BOSS ARE DEFEATED) -->
-        <div class="arise-prompt" id="exitGateBanner" style="top:30%;left:50%;bottom:auto;transform:translate(-50%,-50%);animation:none;padding:8px 12px;gap:6px;border-radius:8px;border:1.5px solid rgba(180,235,255,0.75);border-top:2px solid #d500f9;border-bottom:2px solid #d500f9;background:radial-gradient(circle at 50% 35%,rgba(56,20,104,0.96),rgba(11,7,26,0.98));box-shadow:0 0 18px rgba(213,0,249,0.45),inset 0 0 16px rgba(179,136,255,0.25);flex-wrap:wrap;justify-content:center;width:min(310px,84vw);z-index:11;">
-          <span id="exitGateBannerTitle" style="font-size:11px;font-weight:900;color:#eaddff;text-shadow:0 0 8px #d500f9;width:100%;text-align:center;">
+        <style>.mobile-joy-layer,.mobile-thumb-actions,.rad-joy-btn,.thumb-atk-btn,.rad-skill-btn,.rad-autoplay-btn{z-index:52 !important;}</style>
+        <div class="arise-prompt" id="exitGateBanner" style="top:28%;left:50%;bottom:auto;transform:translate(-50%,-50%);animation:none;padding:6px 8px;gap:4px;border-radius:8px;border:1.5px solid rgba(180,235,255,0.75);border-top:2px solid #d500f9;border-bottom:2px solid #d500f9;background:radial-gradient(circle at 50% 35%,rgba(56,20,104,0.96),rgba(11,7,26,0.98));box-shadow:0 0 18px rgba(213,0,249,0.45),inset 0 0 16px rgba(179,136,255,0.25);flex-wrap:wrap;justify-content:center;width:min(234px,64vw);max-width:64vw;z-index:11;">
+          <span id="exitGateBannerTitle" style="font-size:10.5px;font-weight:900;color:#eaddff;text-shadow:0 0 8px #d500f9;width:100%;text-align:center;">
             ✅ เคลียร์ดันเจี้ยน!
           </span>
-          <button type="button" class="arise-call-btn" id="nextSubFloorBtn" style="display:none;font-size:10.5px;padding:4px 10px;letter-spacing:0.5px;background:linear-gradient(90deg,#7c4dff,#d500f9);border-color:#00e5ff;color:#fff;">
+          <button type="button" class="arise-call-btn" id="nextSubFloorBtn" style="display:none;font-size:9.5px;padding:3px 7px;letter-spacing:0.3px;background:linear-gradient(90deg,#7c4dff,#d500f9);border-color:#00e5ff;color:#fff;">
             ❄️ ไปชั้นที่ 2 (Ice Elves & Baruka)
           </button>
-          <button type="button" class="arise-call-btn" id="exitGateReturnBtn" style="font-size:10.5px;padding:4px 10px;letter-spacing:0.5px;background:linear-gradient(90deg,#651fff,#b388ff);border-color:rgba(180,235,255,0.85);color:#fff;">
+          <button type="button" class="arise-call-btn" id="exitGateReturnBtn" style="font-size:9.5px;padding:3px 8px;letter-spacing:0.3px;background:linear-gradient(90deg,#651fff,#b388ff);border-color:rgba(180,235,255,0.85);color:#fff;">
             🚪 กลับเมือง
           </button>
-          <button type="button" class="sys-mini-btn" id="replayDungeonBtn" style="padding:4px 10px;font-size:10.5px;border-color:#d500f9;background:rgba(40,16,78,0.9);color:#eaddff;">
+          <button type="button" class="sys-mini-btn" id="replayDungeonBtn" style="padding:3px 8px;font-size:9.5px;border-color:#d500f9;background:rgba(40,16,78,0.9);color:#eaddff;">
             🔄 ลงซ้ำ
           </button>
           <button type="button" class="win-close-top-btn" onclick="document.getElementById('exitGateBanner').classList.remove('show')">✕ ปิด</button>
@@ -3951,7 +3952,10 @@
             if (restoreBtn) restoreBtn.style.display = 'none';
           }
           if (listEl) {
-            listEl.innerHTML = corpses.map((c, idx) => {
+            listEl.innerHTML = corpses
+              .map((c, idx) => ({ c, idx }))
+              .sort((a, b) => ((b.c.isBoss ? 1 : 0) - (a.c.isBoss ? 1 : 0)) || ((getShadowMaxPerType(a.c) === 1 ? 1 : 0) < (getShadowMaxPerType(b.c) === 1 ? 1 : 0) ? 1 : -1) || ((b.c.atk || 0) - (a.c.atk || 0)))
+              .map(({ c, idx }) => {
               const maxT = getShadowMaxPerType(c);
               const curT = shadows.filter(s => s.name === c.name).length;
               const isShard = curT >= maxT;
