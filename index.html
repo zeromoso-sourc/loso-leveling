@@ -1667,8 +1667,8 @@
               <span style="color:var(--danger);">Lv.6+ • Giant Arachnid</span>
             </button>
             <button type="button" class="gate-btn s-gate" data-warp-gate="jeju" style="justify-content:space-between;width:100%;">
-              <span>👑 4. Rank S: เกาะเชจู (ยากที่สุด)</span>
-              <span style="color:var(--shadow-purple);">Lv.10+ • Beru</span>
+              <span>🗡️ 4. Rank B: ดันเจี้ยนนักโทษ (ฮอบก๊อบลิน)</span>
+              <span style="color:var(--shadow-purple);">Lv.10+ • นักฆ่าคังแทชิก</span>
             </button>
           </div>
           <button type="button" id="closeGatePortalModalBtn" style="display:none;"></button>
@@ -2568,6 +2568,7 @@
         { id: 'goblin_cleaver', name: 'Shadow Goblin Cleaver (ดาบยักษ์ก๊อบลินเงา)', atk: 24, crit: 15, cost: 180, owned: false, color: '#b388ff', sheet: 'cleaver', desc: 'Base ATK +24 • ดรอปจากบอสก๊อบลิน Hobgoblin Chieftain ในถ้ำก๊อบลิน' },
         { id: 'kasaka_fang', name: "Kasaka's Venom Fang (เขี้ยวพิษของคาซาก้า)", atk: 42, crit: 12, cost: 250, owned: false, color: '#00e676', sheet: 'kasaka', desc: 'ดรอปจากคาซาก้า • โอกาสติด ⚡อัมพาต (Paralyze) & 🩸เลือดออก (ลดเลือด 1%/วิ)' },
         { id: 'knight_killer', name: 'Knight Killer (มีดสังหารอัศวิน)', atk: 85, crit: 18, cost: 650, owned: false, color: '#ff9100', sheet: 'kasaka', desc: 'เจาะเกราะมอนสเตอร์ระดับสูงในปราสาทอสูร' },
+        { id: 'kang_daggers', name: "มีดสั้นคู่ของคังแทชิก (Kang Tae-Shik's Dual Daggers)", atk: 125, crit: 24, agiBonus: 15, cost: 1150, owned: false, color: '#b388ff', sheet: 'kasaka', desc: 'ดรอปจากนักฆ่าคังแทชิก • เพิ่มค่า AGI +15 และปลดล็อกสกิล [👻 ล่องหน / Stealth]' },
         { id: 'demon_king', name: "Demon King's Shortsword (ดาบสั้นราชาอสูร)", atk: 155, crit: 28, cost: 1400, owned: false, color: '#b388ff', sheet: 'cleaver', desc: 'อาวุธระดับ S-Rank ของราชาอสูร Baran สายฟ้าสีม่วง' },
         { id: 'kamish_wrath', name: "Kamish's Wrath (ความพิโรธของคามิช)", atk: 290, crit: 40, cost: 3000, owned: false, color: '#ff1744', sheet: 'kasaka', desc: 'อาวุธระดับจักรพรรดิที่ทรงพลังที่สุดในโลก' }
       ];
@@ -2594,6 +2595,7 @@
           rankColor: r.color,
           atk: Math.round(baseW.atk * r.mult),
           crit: baseW.crit + r.critBonus,
+          agiBonus: baseW.agiBonus || 0,
           color: baseW.color,
           sheet: baseW.sheet,
           sellGold: Math.max(25, Math.round((baseW.cost || 100) * 0.45 * r.mult)),
@@ -2723,25 +2725,26 @@
         },
         jeju: {
           id: 'jeju',
-          name: 'S-Rank Gate: เกาะเชจู',
+          name: 'Rank B: ดันเจี้ยนนักโทษ',
+          subLabel: 'Prisoners Dungeon [B-Rank]',
           tileA: '#120a26',
           tileB: '#190f34',
           gridLine: 'rgba(179, 136, 255, 0.15)',
           accent: '#b388ff',
           mobs: [
-            { name: 'Mutant Soldier Ant', hp: 1350, atk: 58, exp: 310, gold: 240, color: '#ab47bc', size: 19, shadowName: 'Shadow Ant Soldier' },
-            { name: 'Royal Guard Ant', hp: 1950, atk: 78, exp: 440, gold: 340, color: '#ec407a', size: 22, shadowName: 'Shadow Royal Ant' }
+            { name: 'ฮอบก๊อบลิน (Hobgoblin)', hp: 1350, atk: 58, exp: 310, gold: 240, color: '#ab47bc', size: 19, armored: true, shadowName: 'Shadow Hobgoblin' },
+            { name: 'ฮอบก๊อบลินนักรบ (Hobgoblin Warrior)', hp: 1950, atk: 78, exp: 440, gold: 340, color: '#ec407a', size: 22, armored: true, shadowName: 'Shadow Hobgoblin Warrior' }
           ],
           boss: {
-            name: 'MVP: Ant King Beru',
+            name: 'MVP: นักฆ่าคังแทชิก (Kang Tae-Shik)',
             hp: 8500,
             atk: 135,
             exp: 2400,
             gold: 2200,
-            color: '#ff1744',
-            size: 33,
-            dropWeapon: 'kamish_wrath',
-            shadowName: 'Shadow Marshal Beru'
+            color: '#b388ff',
+            size: 30,
+            dropWeapon: 'kang_daggers',
+            shadowName: 'Shadow Kang Tae-Shik'
           }
         }
       };
@@ -2841,18 +2844,27 @@
         return Math.min(95, Math.round(player.stats.SENSE * 2.2 + player.equippedWeapon.crit));
       }
 
+      function getEffectiveAGI() {
+        const bonus = (player.equippedWeapon && (player.equippedWeapon.agiBonus || (player.equippedWeapon.id === 'kang_daggers' ? 15 : 0))) || 0;
+        return player.stats.AGI + bonus;
+      }
+
       function getPlayerFLEE() {
-        return Math.round(100 + player.lv + player.stats.AGI + Math.floor(player.stats.SENSE / 5));
+        return Math.round(100 + player.lv + getEffectiveAGI() + Math.floor(player.stats.SENSE / 5));
       }
 
       function getPlayerDodgePct() {
+        if (player.stealthTimer > 0) return 100;
         return Math.min(75, Math.max(5, Math.round((getPlayerFLEE() - 100) * 0.65)));
       }
 
       function getPlayerASPD() {
-        const aspd = Math.min(193, Math.round(145 + player.stats.AGI * 0.65));
+        const aspd = Math.min(193, Math.round(145 + getEffectiveAGI() * 0.65));
         const fEl = document.getElementById('calcFLEE');
         if (fEl) fEl.textContent = `${getPlayerFLEE()} (${getPlayerDodgePct()}%)`;
+        const aEl = document.getElementById('valAGI');
+        const agiB = getEffectiveAGI() - player.stats.AGI;
+        if (aEl && agiB > 0) aEl.textContent = `${player.stats.AGI}+${agiB}`;
         return aspd;
       }
 
@@ -7394,10 +7406,10 @@
           ctx.restore();
         });
 
-        // 4.5 Draw Dropped Boss Weapons on Ground (Rank E - SSS) & Auto-Pickup on Walk
+        // 4.5 Draw Dropped Boss Weapons on Ground (Rank E - SSS) & Auto-Pickup on Walk or Autoplay
         for (let i = groundLoots.length - 1; i >= 0; i--) {
           const gl = groundLoots[i];
-          if (Math.hypot(player.x - gl.x, player.y - gl.y) <= 44) {
+          if (player.autoHunt || Math.hypot(player.x - gl.x, player.y - gl.y) <= 44) {
             pickupLoot(i);
             continue;
           }
