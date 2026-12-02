@@ -1660,19 +1660,19 @@
             </button>
             <button type="button" class="gate-btn" data-warp-gate="subway" style="justify-content:space-between;width:100%;">
               <span>🌀 2. Rank E–D: สถานีรถไฟใต้ดิน (หมาป่าเขี้ยวเหล็ก)</span>
-              <span style="color:var(--sys-cyan);">Lv.3+ • คาซาก้า</span>
+              <span style="color:var(--sys-cyan);">Lv.1+ • คาซาก้า</span>
             </button>
             <button type="button" class="gate-btn red-gate" data-warp-gate="castle" style="justify-content:space-between;width:100%;">
               <span>🕸️ 3. Rank C: ถ้ำแมงมุมยักษ์ (แมลงถ้ำพิษ)</span>
-              <span style="color:var(--danger);">Lv.6+ • Giant Arachnid</span>
+              <span style="color:var(--danger);">Lv.1+ • Giant Arachnid</span>
             </button>
             <button type="button" class="gate-btn s-gate" data-warp-gate="jeju" style="justify-content:space-between;width:100%;">
               <span>🗡️ 4. Rank B: ดันเจี้ยนนักโทษ (ฮอบก๊อบลิน)</span>
-              <span style="color:var(--shadow-purple);">Lv.10+ • นักฆ่าคังแทชิก</span>
+              <span style="color:var(--shadow-purple);">Lv.1+ • นักฆ่าคังแทชิก</span>
             </button>
             <button type="button" class="gate-btn red-gate" data-warp-gate="redgate" style="justify-content:space-between;width:100%;">
               <span>❄️ 5. Rank A–S: ดันเจี้ยนป่าสนหิมะ (Red Gate • 2 ชั้น)</span>
-              <span style="color:var(--danger);">Lv.20+ • Iron & Baruka</span>
+              <span style="color:var(--danger);">Lv.1+ • Iron & Baruka</span>
             </button>
           </div>
           <button type="button" id="closeGatePortalModalBtn" style="display:none;"></button>
@@ -3450,8 +3450,76 @@
         'Shadow Giant Arachnid': 'แมงมุมยักษ์',
         'Shadow Hobgoblin': 'ฮอบก๊อบลิน',
         'Shadow Hobgoblin Warrior': 'ฮอบก๊อบลินนักรบ',
-        'Shadow Kang Tae-Shik': 'นักฆ่าคังแทชิก'
+        'Shadow Kang Tae-Shik': 'นักฆ่าคังแทชิก',
+        'Shadow Ice Bear': 'ไอซ์แบร์',
+        'Shadow Alpha Ice Bear': 'จ่าฝูงไอซ์แบร์',
+        'Shadow Ice Elf': 'ไอซ์เอลฟ์',
+        'Shadow Iron': 'อัศวินเกราะหนัก Iron',
+        'Shadow Baruka': 'หัวหน้าเผ่าไอซ์เอลฟ์ Baruka'
       };
+      (function initRedGate2Floors(){
+        const RG_F1 = {
+          name: 'Rank A–S: ดันเจี้ยนป่าสนหิมะ [ชั้น 1/2]',
+          mobs: [
+            { name: 'ไอซ์แบร์ (Ice Bears)', hp: 2300, atk: 92, exp: 560, gold: 450, color: '#80deea', size: 21, armored: true, shadowName: 'Shadow Ice Bear' },
+            { name: 'ไอซ์แบร์คลั่ง (Fierce Ice Bear)', hp: 2900, atk: 112, exp: 720, gold: 560, color: '#4dd0e1', size: 23, armored: true, shadowName: 'Shadow Ice Bear' }
+          ],
+          boss: { name: 'MVP: จ่าฝูงไอซ์แบร์ (Alpha Ice Bear)', hp: 13500, atk: 180, exp: 3800, gold: 3400, color: '#00e5ff', size: 32, dropWeapon: null, shadowName: 'Shadow Alpha Ice Bear' }
+        };
+        const RG_F2 = {
+          name: 'Rank A–S: ดันเจี้ยนป่าสนหิมะ [ชั้น 2/2 • ห้องบอสคู่]',
+          mobs: [
+            { name: 'ไอซ์เอลฟ์ (Ice Elves)', hp: 3800, atk: 142, exp: 920, gold: 760, color: '#4fc3f7', size: 20, shadowName: 'Shadow Ice Elf' },
+            { name: 'นักธนูไอซ์เอลฟ์ (Ice Elf Archer)', hp: 4400, atk: 162, exp: 1100, gold: 880, color: '#29b6f6', size: 21, shadowName: 'Shadow Ice Elf' }
+          ],
+          boss: { name: 'MVP: (Baruka) หัวหน้าเผ่าไอซ์เอลฟ์', hp: 22500, atk: 265, exp: 6800, gold: 6400, color: '#00e5ff', size: 31, dropWeapon: 'baruka_dagger', shadowName: 'Shadow Baruka' },
+          bossIron: { name: 'MVP: อัศวินเกราะหนัก (Iron)', hp: 18500, atk: 225, exp: 5200, gold: 4800, color: '#90a4ae', size: 32, armored: true, dropWeapon: null, shadowName: 'Shadow Iron' }
+        };
+        GATES.redgate = {
+          id: 'redgate', name: RG_F1.name, subLabel: 'Red Gate Snow Forest [A-S]', subFloor: 1,
+          tileA: '#0f1e2e', tileB: '#16293d', gridLine: 'rgba(128, 222, 234, 0.18)', accent: '#00e5ff',
+          mobs: RG_F1.mobs, boss: RG_F1.boss
+        };
+        const applySubFloor = (fl) => {
+          const cfg = fl === 2 ? RG_F2 : RG_F1;
+          GATES.redgate.subFloor = fl;
+          GATES.redgate.name = cfg.name;
+          GATES.redgate.mobs = cfg.mobs;
+          GATES.redgate.boss = cfg.boss;
+        };
+        const nxtBtn = document.getElementById('nextSubFloorBtn');
+        if (nxtBtn) {
+          nxtBtn.addEventListener('click', () => {
+            if (currentGate.id !== 'redgate') return;
+            applySubFloor(2);
+            populateGate();
+            showSystemPopup('❄️ ENTERED RED GATE [ชั้น 2/2]', 'มอนสเตอร์โหดขึ้น + โอกาสดรอปสูงขึ้น! บอสคู่: อัศวินเกราะหนัก (Iron) & (Baruka)');
+            addLog('❄️ [RED GATE 2F] เข้าสู่ชั้นที่ 2 ของดันเจี้ยนป่าสนหิมะ! ระวัง ไอซ์เอลฟ์ และบอสคู่ (Iron) & (Baruka)!', 'sys');
+          });
+        }
+        setInterval(() => {
+          if (currentGate.id === 'redgate') {
+            if (nxtBtn) nxtBtn.style.display = (dungeonRun.exitOpen && GATES.redgate.subFloor === 1) ? 'inline-flex' : 'none';
+            if (GATES.redgate.subFloor === 2 && dungeonRun.bossSpawned && !dungeonRun._ironSpawned) {
+              dungeonRun._ironSpawned = true;
+              const d = currentDifficulty || DIFFICULTIES.easy;
+              const ir = RG_F2.bossIron;
+              monsters.push({
+                x: 610, y: 255, name: `${ir.name} [${d.label}]`,
+                hp: Math.round(ir.hp * d.hpMult), maxHp: Math.round(ir.hp * d.hpMult),
+                atk: Math.round(ir.atk * d.atkMult), exp: Math.round(ir.exp * d.rewardMult), gold: Math.round(ir.gold * d.rewardMult),
+                color: ir.color, size: ir.size, armored: true, isBoss: true, dropWeapon: null, shadowName: ir.shadowName,
+                atkTimer: 0, aoeTimer: 210, aoeCharging: 0
+              });
+              addLog(`🛡️ [DUAL BOSS] "${ir.name}" ปรากฏตัวพร้อมกับ (Baruka) หัวหน้าเผ่าไอซ์เอลฟ์!`, 'sys');
+            }
+            if (!dungeonRun.bossSpawned) dungeonRun._ironSpawned = false;
+          } else {
+            if (GATES.redgate.subFloor !== 1) applySubFloor(1);
+            if (nxtBtn) nxtBtn.style.display = 'none';
+          }
+        }, 250);
+      })();
       function getShardLabel(sName, origName) {
         if (SHARD_LABELS[sName]) return SHARD_LABELS[sName];
         if (origName) return origName.replace(/^MVP:\s*/, '').split(' (')[0].split(' [')[0].trim();
@@ -3482,8 +3550,29 @@
         }
         player.mp -= 15;
         if (typeof playSkillSfx === 'function') playSkillSfx('arise');
+        const sLbl = getShardLabel(cPeek.name, cPeek.origName);
+        const successRate = cPeek.isBoss ? 0.30 : 0.50;
+        if (typeof cPeek.triesLeft !== 'number') cPeek.triesLeft = 3;
+
+        if (Math.random() >= successRate) {
+          cPeek.triesLeft -= 1;
+          effects.push({ type: 'ring', x: cPeek.x, y: cPeek.y, radius: 10, maxRadius: 50, color: '#ff3d71', alpha: 0.9 });
+          if (cPeek.triesLeft <= 0) {
+            corpses.splice(idx, 1);
+            addFloatingText(cPeek.x, cPeek.y - 22, `💨 สกัดล้มเหลว (ครบ 3/3 ครั้ง ศพสลาย)!`, '#ff3d71', 13, true);
+            showSystemPopup('❌ สกัดเงาล้มเหลวครบ 3 ครั้ง!', `วิญญาณของ "${sLbl}" สลายไปแล้ว (โอกาสสำเร็จ ${Math.round(successRate * 100)}%)`);
+            addLog(`❌ [ARISE FAILED] สกัดเงา "${sLbl}" ล้มเหลวครบ 3 ครั้ง! วิญญาณสลายไป...`, 'arise');
+          } else {
+            addFloatingText(cPeek.x, cPeek.y - 22, `❌ ล้มเหลว! (เหลือโอกาส ${cPeek.triesLeft}/3 ครั้ง)`, '#ffd54f', 13, false);
+            showSystemPopup(`⚠️ สกัดเงาไม่สำเร็จ! (โอกาส ${Math.round(successRate * 100)}%)`, `คุณยังลองปลุก "${sLbl}" ได้อีก ${cPeek.triesLeft}/3 ครั้ง`);
+            addLog(`⚠️ [ARISE FAILED] สกัดเงา "${sLbl}" ไม่สำเร็จ (โอกาส ${Math.round(successRate * 100)}%) • เหลือโอกาสลองอีก ${cPeek.triesLeft}/3 ครั้ง!`, 'arise');
+          }
+          updateAriseBanner();
+          updateUI();
+          return;
+        }
+
         const c = corpses.splice(idx, 1)[0];
-        const sLbl = getShardLabel(c.name, c.origName);
 
         if (toShard) {
           player.shards[c.name] = (player.shards[c.name] || 0) + 1;
@@ -3530,36 +3619,54 @@
           return;
         }
 
-        let extracted = 0, shardCount = 0;
+        let extracted = 0, shardCount = 0, failed = 0, vanished = 0, attempted = 0;
         for (let i = corpses.length - 1; i >= 0; i--) {
           const c = corpses[i];
           const maxType = c.isBoss ? 1 : 4;
           const sameCnt = shadows.filter(s => s.name === c.name).length;
-          if (sameCnt >= maxType) {
+          const isShardTarget = sameCnt >= maxType;
+          if (!isShardTarget && shadows.length >= cap) continue;
+
+          attempted++;
+          if (typeof c.triesLeft !== 'number') c.triesLeft = 3;
+          const rate = c.isBoss ? 0.30 : 0.50;
+          const sLbl = getShardLabel(c.name, c.origName);
+
+          if (Math.random() < rate) {
             corpses.splice(i, 1);
-            const sLbl = getShardLabel(c.name, c.origName);
-            player.shards[c.name] = (player.shards[c.name] || 0) + 1;
-            effects.push({ type: 'ring', x: c.x, y: c.y, radius: 8, maxRadius: 65, color: '#00e5ff', alpha: 1 });
-            addFloatingText(c.x, c.y - 20, `⛏️ +1 ชิ้นส่วนอัพแรงค์ ${sLbl}!`, '#00e5ff', 13, true);
-            shardCount++;
-          } else if (shadows.length < cap) {
-            corpses.splice(i, 1);
-            shadows.push({
-              name: c.name,
-              x: c.x,
-              y: c.y,
-              atk: c.atk,
-              isBoss: c.isBoss,
-              floorTier: c.floorTier || getGateFloorTier(),
-              atkTimer: 0
-            });
-            effects.push({ type: 'ring', x: c.x, y: c.y, radius: 8, maxRadius: 75, color: '#b388ff', alpha: 1 });
-            addFloatingText(c.x, c.y - 20, `ARISE (${sameCnt + 1}/${maxType})!`, '#b388ff', 16, true);
-            extracted++;
+            if (isShardTarget) {
+              player.shards[c.name] = (player.shards[c.name] || 0) + 1;
+              effects.push({ type: 'ring', x: c.x, y: c.y, radius: 8, maxRadius: 65, color: '#00e5ff', alpha: 1 });
+              addFloatingText(c.x, c.y - 20, `⛏️ +1 ชิ้นส่วนอัพแรงค์ ${sLbl}!`, '#00e5ff', 13, true);
+              shardCount++;
+            } else {
+              shadows.push({
+                name: c.name,
+                x: c.x,
+                y: c.y,
+                atk: c.atk,
+                isBoss: c.isBoss,
+                floorTier: c.floorTier || getGateFloorTier(),
+                atkTimer: 0
+              });
+              effects.push({ type: 'ring', x: c.x, y: c.y, radius: 8, maxRadius: 75, color: '#b388ff', alpha: 1 });
+              addFloatingText(c.x, c.y - 20, `ARISE (${sameCnt + 1}/${maxType})!`, '#b388ff', 16, true);
+              extracted++;
+            }
+          } else {
+            c.triesLeft -= 1;
+            failed++;
+            if (c.triesLeft <= 0) {
+              corpses.splice(i, 1);
+              vanished++;
+              addFloatingText(c.x, c.y - 20, `💨 ศพสลาย (ครบ 3/3)!`, '#ff3d71', 12, false);
+            } else {
+              addFloatingText(c.x, c.y - 20, `❌ ล้มเหลว (เหลือ ${c.triesLeft}/3)`, '#ffd54f', 12, false);
+            }
           }
         }
 
-        if (extracted === 0 && shardCount === 0) {
+        if (attempted === 0) {
           addLog(`[SYSTEM] กองทัพเงาเต็มความจุแล้ว (${cap}/${cap} ตน) อัปค่า INT หรือเลื่อนขั้นอาชีพเพื่อเพิ่มความจุ!`, 'arise');
           return;
         }
@@ -3570,8 +3677,8 @@
         setPlayerShout('ARISE !! (จงตื่น)');
         effects.push({ type: 'magicCircle', x: player.x, y: player.y, radius: 85, color: '#b388ff', alpha: 1.2 });
 
-        showSystemPopup('ARISE // จงตื่น', `ปลุกทหารเงา +${extracted} ตน • สกัดชิ้นส่วนอัพแรงค์ +${shardCount} ชิ้น!`);
-        addLog(`🌑 [SHADOW EXTRACTION] ปลุกทหารเงา +${extracted} ตน และได้ชิ้นส่วนอัพแรงค์ +${shardCount} ชิ้น!`, 'arise');
+        showSystemPopup('ARISE // ผลการสกัดเงา', `สำเร็จ: เงา +${extracted} / ชิ้นส่วน +${shardCount} • ล้มเหลว ${failed} ร่าง (สลาย ${vanished})`);
+        addLog(`🌑 [ARISE] สกัดสำเร็จ: เงา +${extracted} ตน, ชิ้นส่วน +${shardCount} ชิ้น • ล้มเหลว ${failed} ครั้ง (ศพสลาย ${vanished} ร่าง)`, 'arise');
         updateAriseBanner();
         renderShadows();
         renderShop();
@@ -3638,9 +3745,11 @@
               const curT = shadows.filter(s => s.name === c.name).length;
               const isShard = curT >= maxT;
               const sLbl = getShardLabel(c.name, c.origName);
+              const tries = typeof c.triesLeft === 'number' ? c.triesLeft : 3;
+              const pct = c.isBoss ? '30%' : '50%';
               return `
               <button type="button" class="sys-mini-btn" data-arise-idx="${idx}" style="font-size:10.5px;padding:3px 9px;border-color:${isShard ? 'var(--sys-cyan)' : (c.isBoss ? 'var(--gold)' : 'var(--shadow-purple)')};color:${isShard ? 'var(--sys-cyan)' : (c.isBoss ? 'var(--gold)' : '#eaddff')};background:rgba(15,8,34,0.92);">
-                ${isShard ? `⛏️ สกัดชิ้นส่วนอัพแรงค์ ${sLbl}` : `${c.isBoss ? '👑 ' : '🌑 '}ปลุก: ${sLbl} (${curT}/${maxT})`}
+                ${isShard ? `⛏️ สกัดชิ้นส่วน ${sLbl}` : `${c.isBoss ? '👑 ' : '🌑 '}ปลุก: ${sLbl} (${curT}/${maxT})`} [${pct} • ${tries}/3 ครั้ง]
               </button>`;
             }).join('');
             listEl.querySelectorAll('[data-arise-idx]').forEach(btn => {
