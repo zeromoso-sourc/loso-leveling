@@ -3734,6 +3734,10 @@
       }
       player.shards = player.shards || {};
 
+      function getShadowMaxPerType(ent) {
+        return (ent && (ent.isBoss || String(ent.name || '').includes('General') || String(ent.origName || '').includes('ขุนพล'))) ? 1 : 4;
+      }
+
       function extractSingleCorpse(idx) {
         if (!isAriseUnlocked()) {
           useSkill(4);
@@ -3743,7 +3747,7 @@
         const cap = getShadowCap();
         if (idx < 0 || idx >= corpses.length) return;
         const cPeek = corpses[idx];
-        const maxType = cPeek.isBoss ? 1 : 4;
+        const maxType = getShadowMaxPerType(cPeek);
         const sameTypeCnt = shadows.filter(s => s.name === cPeek.name).length;
         const toShard = sameTypeCnt >= maxType;
 
@@ -3829,7 +3833,7 @@
         let extracted = 0, shardCount = 0, failed = 0, vanished = 0, attempted = 0;
         for (let i = corpses.length - 1; i >= 0; i--) {
           const c = corpses[i];
-          const maxType = c.isBoss ? 1 : 4;
+          const maxType = getShadowMaxPerType(c);
           const sameCnt = shadows.filter(s => s.name === c.name).length;
           const isShardTarget = sameCnt >= maxType;
           if (!isShardTarget && shadows.length >= cap) continue;
@@ -3937,7 +3941,7 @@
           }
         }
 
-        const canArise = isAriseUnlocked() && corpses.length > 0 && (shadows.length < getShadowCap() || corpses.some(c => shadows.filter(s => s.name === c.name).length >= (c.isBoss ? 1 : 4)));
+        const canArise = isAriseUnlocked() && corpses.length > 0 && (shadows.length < getShadowCap() || corpses.some(c => shadows.filter(s => s.name === c.name).length >= getShadowMaxPerType(c)));
         if (canArise) {
           if (ariseMinimized) {
             banner.classList.remove('show');
@@ -3948,7 +3952,7 @@
           }
           if (listEl) {
             listEl.innerHTML = corpses.map((c, idx) => {
-              const maxT = c.isBoss ? 1 : 4;
+              const maxT = getShadowMaxPerType(c);
               const curT = shadows.filter(s => s.name === c.name).length;
               const isShard = curT >= maxT;
               const sLbl = getShardLabel(c.name, c.origName);
