@@ -1674,6 +1674,10 @@
               <span>❄️ 5. Rank A–S: ดันเจี้ยนป่าสนหิมะ (Red Gate • 2 ชั้น)</span>
               <span style="color:var(--danger);">Lv.1+ • Iron & Baruka</span>
             </button>
+            <button type="button" class="gate-btn s-gate" data-warp-gate="highorc" style="justify-content:space-between;width:100%;">
+              <span>👹 6. Rank A–S: ดันเจี้ยนเผ่าไฮออร์ค (2 ชั้น)</span>
+              <span style="color:var(--gold);">Lv.1+ • Kargalgan</span>
+            </button>
           </div>
           <button type="button" id="closeGatePortalModalBtn" style="display:none;"></button>
         </div>
@@ -3455,9 +3459,74 @@
         'Shadow Alpha Ice Bear': 'จ่าฝูงไอซ์แบร์',
         'Shadow Ice Elf': 'ไอซ์เอลฟ์',
         'Shadow Iron': 'อัศวินเกราะหนัก Iron',
-        'Shadow Baruka': 'หัวหน้าเผ่าไอซ์เอลฟ์ Baruka'
+        'Shadow Baruka': 'หัวหน้าเผ่าไอซ์เอลฟ์ Baruka',
+        'Shadow High Orc': 'ไฮออร์ค',
+        'Shadow Greatsword General': 'ขุนพลดาบยักษ์คู่',
+        'Shadow Battleaxe General': 'ขุนพลขวานศึกยักษ์',
+        'Shadow Warhammer General': 'ขุนพลค้อนศึกยักษ์',
+        'Shadow Halberd General': 'ขุนพลหอก/ง้าวศึก',
+        'Shadow Kargalgan': 'คาร์กัลกัน (Tusk)'
       };
-      (function initRedGate2Floors(){
+      (function initRedGateAndHighOrc(){
+        WEAPONS.push({
+          id: 'orb_of_avarice', slotType: 'accessory', dmgMult: 2,
+          name: '🔮 ลูกแก้วแห่งความโลภ (Orb of Avarice)', atk: 0, crit: 20, cost: 3500, owned: false, color: '#ff1744', sheet: 'kasaka',
+          desc: 'Accessory (ใส่ช่องล่างซ้ายหรือขวา) • เพิ่มพลังโจมตีกายภาพและเวทมนตร์ +100% (แรงขึ้น 2 เท่า!)'
+        });
+        player.accLeft = null;
+        player.accRight = null;
+        const leftSlots = document.querySelectorAll('.ro-eq-grid .ro-eq-col:first-child .ro-eq-slot');
+        const rightSlots = document.querySelectorAll('.ro-eq-grid .ro-eq-col:last-child .ro-eq-slot');
+        const accLSlot = leftSlots[4], accRSlot = rightSlots[4];
+        if (accLSlot) { accLSlot.style.cursor = 'pointer'; accLSlot.onclick = () => window.equipOrInspectAcc && window.equipOrInspectAcc('L'); }
+        if (accRSlot) { accRSlot.style.cursor = 'pointer'; accRSlot.onclick = () => window.equipOrInspectAcc && window.equipOrInspectAcc('R'); }
+
+        window.syncAccSlotsUI = function() {
+          [[accLSlot, player.accLeft, 'accessory (L)'], [accRSlot, player.accRight, 'accessory (R)']].forEach(([slot, acc, defTxt]) => {
+            if (!slot) return;
+            const ov = slot.querySelector('.ro-eq-oval');
+            const tx = slot.querySelector('.ro-eq-txt');
+            if (acc) {
+              if (ov) { ov.classList.add('filled'); ov.innerHTML = '<span style="font-size:13px;filter:drop-shadow(0 0 6px #ff1744);">🔮</span>'; }
+              if (tx) { tx.textContent = acc.baseName ? acc.baseName.split(' (')[0] : acc.name; tx.classList.add('active'); }
+            } else {
+              if (ov) { ov.classList.remove('filled'); ov.innerHTML = ''; }
+              if (tx) { tx.textContent = defTxt; tx.classList.remove('active'); }
+            }
+          });
+        };
+        window.equipAccToSide = function(item, side) {
+          if (!item) return;
+          if (side === 'L') {
+            if (player.accRight && player.accRight.uid === item.uid) player.accRight = null;
+            player.accLeft = (player.accLeft && player.accLeft.uid === item.uid) ? null : item;
+          } else {
+            if (player.accLeft && player.accLeft.uid === item.uid) player.accLeft = null;
+            player.accRight = (player.accRight && player.accRight.uid === item.uid) ? null : item;
+          }
+          const hasOrb = (player.accLeft && player.accLeft.id === 'orb_of_avarice') || (player.accRight && player.accRight.id === 'orb_of_avarice');
+          const baseAtk = Math.round(player.stats.STR * 4 + player.equippedWeapon.atk + ((JOB_TIERS[player.jobIndex] || JOB_TIERS[0]).atkBonus || 0) + player.lv * 5);
+          raidAtkBonus = hasOrb ? baseAtk : 0;
+          window.syncAccSlotsUI();
+          renderShop();
+          updateUI();
+        };
+        window.equipOrInspectAcc = function(side) {
+          const cur = side === 'L' ? player.accLeft : player.accRight;
+          if (cur) {
+            window.equipAccToSide(cur, side);
+            addLog(`🫳 [ACCESSORY] ถอด "${cur.name}" ออกจากช่อง Accessory (${side === 'L' ? 'ซ้าย' : 'ขวา'})`, 'sys');
+          } else {
+            const bagAcc = inventory.find(w => w.id === 'orb_of_avarice' || w.slotType === 'accessory');
+            if (bagAcc) {
+              window.equipAccToSide(bagAcc, side);
+              addLog(`🔮 [ACCESSORY] สวมใส่ "${bagAcc.name}" ลงช่อง Accessory (${side === 'L' ? 'ซ้าย' : 'ขวา'}) • พลังโจมตีกายภาพ & เวท +100% (×2)!`, 'loot');
+            } else {
+              showSystemPopup('💍 ช่อง Accessory ว่าง', 'ล่า "🔮 ลูกแก้วแห่งความโลภ (Orb of Avarice)" จากบอสคาร์กัลกัน (ดันเจี้ยนชั้น 6) เพื่อนำมาสวมใส่!');
+            }
+          }
+        };
+
         const RG_F1 = {
           name: 'Rank A–S: ดันเจี้ยนป่าสนหิมะ [ชั้น 1/2]',
           mobs: [
@@ -3480,33 +3549,130 @@
           tileA: '#0f1e2e', tileB: '#16293d', gridLine: 'rgba(128, 222, 234, 0.18)', accent: '#00e5ff',
           mobs: RG_F1.mobs, boss: RG_F1.boss
         };
-        const applySubFloor = (fl) => {
-          const cfg = fl === 2 ? RG_F2 : RG_F1;
-          GATES.redgate.subFloor = fl;
-          GATES.redgate.name = cfg.name;
-          GATES.redgate.mobs = cfg.mobs;
-          GATES.redgate.boss = cfg.boss;
-          dungeonRun._ironSpawned = false;
+
+        const HO_F1 = {
+          name: 'Rank A–S: ดันเจี้ยนเผ่าไฮออร์ค [ชั้น 1/2]',
+          mobs: [
+            { name: 'หมาป่าเขี้ยวเหล็ก (Steel-Fanged Lycan)', hp: 4800, atk: 175, exp: 1150, gold: 920, color: '#90a4ae', size: 19, shadowName: 'Shadow Fang Wolf' },
+            { name: 'ไฮออร์ค (High Orc)', hp: 7200, atk: 240, exp: 1650, gold: 1350, color: '#ef5350', size: 24, armored: true, shadowName: 'Shadow High Orc' }
+          ],
+          boss: null
         };
+        const HO_F2_GENS = [
+          { name: 'ขุนพลดาบยักษ์คู่ (Dual Greatsword General)', hp: 16500, atk: 285, exp: 3800, gold: 3200, color: '#ef5350', size: 26, armored: true, shadowName: 'Shadow Greatsword General' },
+          { name: 'ขุนพลขวานศึกยักษ์ (Battleaxe General)', hp: 17500, atk: 295, exp: 4000, gold: 3400, color: '#ff7043', size: 27, armored: true, shadowName: 'Shadow Battleaxe General' },
+          { name: 'ขุนพลค้อนศึกยักษ์ (Warhammer General)', hp: 19000, atk: 310, exp: 4200, gold: 3600, color: '#ab47bc', size: 28, armored: true, shadowName: 'Shadow Warhammer General' },
+          { name: 'ขุนพลหอก/ง้าวศึก (Spear / Halberd General)', hp: 17000, atk: 300, exp: 3900, gold: 3300, color: '#ffd54f', size: 26, armored: true, shadowName: 'Shadow Halberd General' }
+        ];
+        const HO_F2_BOSS = {
+          name: 'MVP: คาร์กัลกัน (Kargalgan) ไฮออร์คจอมเวท', hp: 36000, atk: 345, exp: 9800, gold: 9200, color: '#ff1744', size: 32, armored: true, dropWeapon: 'orb_of_avarice', shadowName: 'Shadow Kargalgan'
+        };
+        GATES.highorc = {
+          id: 'highorc', name: HO_F1.name, subLabel: 'High Orc Temple [A-S]', subFloor: 1,
+          tileA: '#241114', tileB: '#30161a', gridLine: 'rgba(255, 82, 82, 0.16)', accent: '#ff1744',
+          mobs: HO_F1.mobs, boss: null
+        };
+
+        const applySubFloor = (gateId, fl) => {
+          if (gateId === 'redgate') {
+            const cfg = fl === 2 ? RG_F2 : RG_F1;
+            GATES.redgate.subFloor = fl;
+            GATES.redgate.name = cfg.name;
+            GATES.redgate.mobs = cfg.mobs;
+            GATES.redgate.boss = cfg.boss;
+          } else if (gateId === 'highorc') {
+            GATES.highorc.subFloor = fl;
+            GATES.highorc.name = fl === 2 ? 'Rank A–S: ดันเจี้ยนเผ่าไฮออร์ค [ชั้น 2/2 • ห้องคาร์กัลกัน]' : HO_F1.name;
+            GATES.highorc.mobs = fl === 2 ? HO_F2_GENS : HO_F1.mobs;
+            GATES.highorc.boss = fl === 2 ? HO_F2_BOSS : null;
+          }
+          dungeonRun._ironSpawned = false;
+          dungeonRun._ho2Setup = false;
+        };
+
         const rplBtn = document.getElementById('replayDungeonBtn');
         if (rplBtn) {
           rplBtn.addEventListener('click', () => {
-            if (currentGate.id === 'redgate') applySubFloor(1);
+            if (currentGate.id === 'redgate' || currentGate.id === 'highorc') applySubFloor(currentGate.id, 1);
           }, true);
         }
         const nxtBtn = document.getElementById('nextSubFloorBtn');
         if (nxtBtn) {
           nxtBtn.addEventListener('click', () => {
-            if (currentGate.id !== 'redgate') return;
-            applySubFloor(2);
-            populateGate();
-            showSystemPopup('❄️ ENTERED RED GATE [ชั้น 2/2]', 'มอนสเตอร์โหดขึ้น + โอกาสดรอปสูงขึ้น! บอสคู่: อัศวินเกราะหนัก (Iron) & (Baruka)');
-            addLog('❄️ [RED GATE 2F] เข้าสู่ชั้นที่ 2 ของดันเจี้ยนป่าสนหิมะ! ระวัง ไอซ์เอลฟ์ และบอสคู่ (Iron) & (Baruka)!', 'sys');
+            if (currentGate.id === 'redgate') {
+              applySubFloor('redgate', 2);
+              populateGate();
+              showSystemPopup('❄️ ENTERED RED GATE [ชั้น 2/2]', 'มอนสเตอร์โหดขึ้น + โอกาสดรอปสูงขึ้น! บอสคู่: อัศวินเกราะหนัก (Iron) & (Baruka)');
+            } else if (currentGate.id === 'highorc') {
+              applySubFloor('highorc', 2);
+              populateGate();
+              // Spawn exactly the 4 High Orc Generals + Boss Kargalgan (5 enemies total)
+              monsters.length = 0;
+              const d = currentDifficulty || DIFFICULTIES.easy;
+              const pos = [[410, 330], [500, 260], [560, 355], [615, 225]];
+              HO_F2_GENS.forEach((g, idx) => {
+                monsters.push({
+                  x: pos[idx][0], y: pos[idx][1], name: g.name,
+                  hp: Math.round(g.hp * d.hpMult), maxHp: Math.round(g.hp * d.hpMult),
+                  atk: Math.round(g.atk * d.atkMult), exp: Math.round(g.exp * d.rewardMult), gold: Math.round(g.gold * d.rewardMult),
+                  color: g.color, size: g.size, armored: true, isBoss: false, shadowName: g.shadowName,
+                  atkTimer: 0, aoeTimer: 0, aoeCharging: 0
+                });
+              });
+              dungeonRun.waveTotal = 4;
+              dungeonRun.waveKilled = 0;
+              dungeonRun.bossSpawned = true;
+              dungeonRun.bossKilled = false;
+              dungeonRun.exitOpen = false;
+              dungeonRun._ho2Setup = true;
+              const b = HO_F2_BOSS;
+              monsters.push({
+                x: 705, y: 205, name: `${b.name} [${d.label}]`,
+                hp: Math.round(b.hp * d.hpMult), maxHp: Math.round(b.hp * d.hpMult),
+                atk: Math.round(b.atk * d.atkMult), exp: Math.round(b.exp * d.rewardMult), gold: Math.round(b.gold * d.rewardMult),
+                color: b.color, size: b.size, armored: true, isBoss: true, dropWeapon: b.dropWeapon, shadowName: b.shadowName,
+                atkTimer: 0, aoeTimer: 160, aoeCharging: 0
+              });
+              updateZonePlaqueProgress();
+              showSystemPopup('👹 HIGH ORC THRONE ROOM [ชั้น 2/2]', '4 ขุนพลไฮออร์ค & บอสจอมเวท คาร์กัลกัน (Kargalgan) ปรากฏตัวพร้อมกัน!');
+              addLog('👹 [HIGH ORC 2F] เข้าสู่ห้องบัลลังก์! ปะทะ 4 ขุนพลไฮออร์ค และบอสจอมเวท คาร์กัลกัน (Kargalgan)!', 'sys');
+            }
           });
         }
+
         setInterval(() => {
+          const hasOrb = (player.accLeft && player.accLeft.id === 'orb_of_avarice') || (player.accRight && player.accRight.id === 'orb_of_avarice');
+          const baseAtk = Math.round(player.stats.STR * 4 + player.equippedWeapon.atk + ((JOB_TIERS[player.jobIndex] || JOB_TIERS[0]).atkBonus || 0) + player.lv * 5);
+          if (raidAtkBonus !== (hasOrb ? baseAtk : 0)) {
+            raidAtkBonus = hasOrb ? baseAtk : 0;
+            updateUI();
+          }
+          const selItem = inventory[selectedBagIdx];
+          if (selItem && (selItem.id === 'orb_of_avarice' || selItem.slotType === 'accessory')) {
+            const dBox = document.getElementById('slInvDetailBox');
+            if (dBox && !dBox.querySelector('[data-acc-side]')) {
+              const inL = player.accLeft && player.accLeft.uid === selItem.uid;
+              const inR = player.accRight && player.accRight.uid === selItem.uid;
+              dBox.innerHTML = `
+                <div style="min-width:0;flex:1;">
+                  <strong style="font-size:10px;color:#ff8a80;">${selItem.baseName || selItem.name}</strong>
+                  <div style="font-size:8.5px;color:var(--gold);">ATK & เวท +100% (×2) • เลือกใส่ช่อง Accessory ซ้ายหรือขวา</div>
+                </div>
+                <div style="display:flex;gap:3px;flex-shrink:0;">
+                  <button type="button" class="shop-action-btn ${inL ? 'equipped-btn' : ''}" data-acc-side="L" style="font-size:8.5px;padding:3px 6px;">${inL ? '🫳 ถอดซ้าย' : '💍 ใส่ซ้าย'}</button>
+                  <button type="button" class="shop-action-btn ${inR ? 'equipped-btn' : ''}" data-acc-side="R" style="font-size:8.5px;padding:3px 6px;">${inR ? '🫳 ถอดขวา' : '💍 ใส่ขวา'}</button>
+                </div>`;
+              dBox.querySelectorAll('[data-acc-side]').forEach(b => {
+                b.onclick = () => window.equipAccToSide(selItem, b.getAttribute('data-acc-side'));
+              });
+            }
+          }
+
           if (currentGate.id === 'redgate') {
-            if (nxtBtn) nxtBtn.style.display = (dungeonRun.exitOpen && GATES.redgate.subFloor === 1) ? 'inline-flex' : 'none';
+            if (nxtBtn) {
+              nxtBtn.textContent = '❄️ ไปชั้นที่ 2 (Ice Elves & Baruka)';
+              nxtBtn.style.display = (dungeonRun.exitOpen && GATES.redgate.subFloor === 1) ? 'inline-flex' : 'none';
+            }
             if (GATES.redgate.subFloor === 2 && dungeonRun.bossSpawned && !dungeonRun._ironSpawned) {
               dungeonRun._ironSpawned = true;
               const d = currentDifficulty || DIFFICULTIES.easy;
@@ -3518,14 +3684,48 @@
                 color: ir.color, size: ir.size, armored: true, isBoss: true, dropWeapon: null, shadowName: ir.shadowName,
                 atkTimer: 0, aoeTimer: 210, aoeCharging: 0
               });
-              addLog(`🛡️ [DUAL BOSS] "${ir.name}" ปรากฏตัวพร้อมกับ (Baruka) หัวหน้าเผ่าไอซ์เอลฟ์!`, 'sys');
             }
-            if (!dungeonRun.bossSpawned) dungeonRun._ironSpawned = false;
+          } else if (currentGate.id === 'highorc') {
+            // Sub-Floor 1 of High Orc has NO Boss: as soon as all 6 mobs die, Sub-Floor 1 clears!
+            if (GATES.highorc.subFloor === 1 && monsters.length === 0 && !dungeonRun.exitOpen) {
+              dungeonRun.bossSpawned = true;
+              dungeonRun.bossKilled = true;
+              dungeonRun.exitOpen = true;
+              updateZonePlaqueProgress();
+              showSystemPopup('👹 เคลียร์ชั้น 1/2 สำเร็จ!', 'กำจัดฝูงหมาป่าเขี้ยวเหล็กและไฮออร์คแล้ว! กดไปชั้นที่ 2 เพื่อปะทะ 4 ขุนพล & คาร์กัลกัน');
+            }
+            if (nxtBtn) {
+              nxtBtn.textContent = '👹 ไปชั้นที่ 2 (4 ขุนพล & คาร์กัลกัน)';
+              nxtBtn.style.display = (dungeonRun.exitOpen && GATES.highorc.subFloor === 1) ? 'inline-flex' : 'none';
+            }
+            // Sub-Floor 2: Check Kargalgan 50% HP Giant Enrage & require all 5 enemies dead to clear
+            if (GATES.highorc.subFloor === 2) {
+              if (monsters.length > 0 && dungeonRun.exitOpen) dungeonRun.exitOpen = false;
+              if (monsters.length === 0 && dungeonRun.bossKilled && !dungeonRun.exitOpen) {
+                dungeonRun.exitOpen = true;
+                updateZonePlaqueProgress();
+              }
+              monsters.forEach(m => {
+                if (m.isBoss && (m.name.includes('คาร์กัลกัน') || m.name.includes('Kargalgan')) && !m.giantPhase && m.hp <= m.maxHp * 0.5 && m.hp > 0) {
+                  m.giantPhase = true;
+                  m.size = 48;
+                  m.maxHp = Math.round(m.maxHp * 1.45);
+                  m.hp = Math.min(m.maxHp, Math.round(m.hp * 1.6));
+                  m.atk = Math.round(m.atk * 1.5);
+                  m.color = '#d50000';
+                  effects.push({ type: 'ring', x: m.x, y: m.y, radius: 12, maxRadius: 150, color: '#ff1744', alpha: 1.4 });
+                  addFloatingText(m.x, m.y - 45, '🔥 ขยายร่างยักษ์! (อึดขึ้น & โจมตีแรงขึ้น +50%)!', '#ff1744', 16, true);
+                  showSystemPopup('🔥 KARGALGAN GIANT ENRAGE!', 'คาร์กัลกันเลือดต่ำกว่า 50% ขยายร่างตัวเองใหญ่ขึ้น อึดขึ้น และโจมตีแรงขึ้น!');
+                  addLog('🔥 [BOSS ENRAGE] คาร์กัลกัน (Kargalgan) ขยายร่างยักษ์! พลังป้องกัน/เลือด และพลังโจมตีเพิ่มขึ้นมหาศาล!', 'sys');
+                }
+              });
+            }
           } else {
-            if (GATES.redgate.subFloor !== 1) applySubFloor(1);
+            if (GATES.redgate.subFloor !== 1) applySubFloor('redgate', 1);
+            if (GATES.highorc.subFloor !== 1) applySubFloor('highorc', 1);
             if (nxtBtn) nxtBtn.style.display = 'none';
           }
-        }, 250);
+        }, 200);
       })();
       function getShardLabel(sName, origName) {
         if (SHARD_LABELS[sName]) return SHARD_LABELS[sName];
@@ -4319,13 +4519,31 @@
         const bagUsed = document.getElementById('bagSlotUsed');
         const shopGoldEl = document.getElementById('npcShopGoldText');
         if (!player.cores) player.cores = { low: 0, mid: 0, high: 0 };
+        if (!player.shards) player.shards = {};
 
         const coreItems = [
           { cat: 'core', coreType: 'low',  imgId: 'coreLowIconImg',  name: '🔹 หินเวทระดับต่ำ (ก้อนเล็ก)', short: 'หินเวทระดับต่ำ', rank: 'ต่ำ',  rankColor: '#38bdf8', emoji: '🔹', count: player.cores.low || 0,  desc: 'ดรอป 50% จากมอนสเตอร์ลูกน้อง • ใช้เลื่อนแรงก์เงา E➔D (×2) และ D➔C (×4)' },
           { cat: 'core', coreType: 'mid',  imgId: 'coreMidIconImg',  name: '💠 หินเวทระดับกลาง',         short: 'หินเวทระดับกลาง', rank: 'กลาง', rankColor: '#c084fc', emoji: '💠', count: player.cores.mid || 0,  desc: 'ดรอป 50% จากบอสชั้น 1–2 • ใช้เลื่อนแรงก์เงา C➔B (×2) และ B➔A (×4)' },
           { cat: 'core', coreType: 'high', imgId: 'coreHighIconImg', name: '🔮 หินเวทระดับสูง',          short: 'หินเวทระดับสูง',  rank: 'สูง',  rankColor: '#ffd54f', emoji: '🔮', count: player.cores.high || 0, desc: 'ดรอป 30% จากบอสชั้น 3–4 • ใช้เลื่อนแรงก์เงา A➔S (×2), S➔SS (×4), SS➔SSS (×6)' }
         ];
-        const ownedCores = coreItems.filter(c => c.count > 0);
+        const shardItems = Object.entries(player.shards)
+          .filter(([, cnt]) => cnt > 0)
+          .map(([sKey, cnt]) => {
+            const sLbl = getShardLabel(sKey);
+            return {
+              cat: 'shard',
+              shardKey: sKey,
+              isSoulFlame: true,
+              name: `🔥 ชิ้นส่วนอัพแรงค์ ${sLbl}`,
+              short: `ชิ้นส่วน ${sLbl}`,
+              subTag: sLbl.slice(0, 7),
+              rank: 'วิญญาณ',
+              rankColor: '#d500f9',
+              count: cnt,
+              desc: `ดวงไฟวิญญาณของ "${sLbl}" • ใช้สำหรับอัพแรงค์ทหารเงา ${sKey} (E=3, D=9, C=27...)`
+            };
+          });
+        const ownedCores = [...coreItems.filter(c => c.count > 0), ...shardItems];
         const potUses = Math.max(1, Math.floor((player.mp || 0) / 60));
         const ownedPotions = player.lv >= 2 ? [
           { cat: 'potion', id: 'sys_hp_pot', name: '🧪 โพชั่นระบบ (System Potion)', short: 'โพชั่นระบบ (HP)', rank: 'HP', rankColor: '#00e676', emoji: '🧪', count: potUses, desc: 'ใช้ 60 MP เพื่อฟื้นฟูพลังชีวิต +60% HP ทันที' }
@@ -4346,7 +4564,13 @@
           displayList = [...weaponItems, ...ownedPotions, ...ownedCores];
         }
 
-        if (bagUsed) bagUsed.textContent = displayList.length;
+        if (bagUsed) {
+          if (bagUsed.parentElement) {
+            bagUsed.parentElement.innerHTML = `<span id="bagSlotUsed">${displayList.length}</span> / 100`;
+          } else {
+            bagUsed.textContent = displayList.length;
+          }
+        }
         if (shopGoldEl) shopGoldEl.textContent = player.gold.toLocaleString();
         if (selectedBagIdx >= displayList.length) selectedBagIdx = Math.max(0, displayList.length - 1);
 
@@ -4368,9 +4592,12 @@
         };
 
         if (bagEl) {
+          bagEl.style.maxHeight = '162px';
+          bagEl.style.overflowY = 'auto';
           const cleaverSrc = (document.getElementById('cleaverIconImg') || {}).src || '';
           const kasakaSrc = (document.getElementById('kasakaIconImg') || {}).src || cleaverSrc;
-          const totalCells = Math.max(18, Math.ceil(displayList.length / 6) * 6);
+          const soulSvg = `<svg viewBox="0 0 36 36" style="width:78%;height:78%;filter:drop-shadow(0 0 6px #d500f9);"><defs><radialGradient id="sfG" cx="50%" cy="62%" r="52%"><stop offset="0%" stop-color="#ffffff"/><stop offset="40%" stop-color="#00e5ff"/><stop offset="75%" stop-color="#9d4edd"/><stop offset="100%" stop-color="#4a044e" stop-opacity="0"/></radialGradient></defs><path d="M18 3 C22 10 30 14 28 24 C27 30 22 34 18 34 C14 34 9 30 8 24 C6 15 13 11 15 6 C16 9 18 8 18 3 Z" fill="url(#sfG)" stroke="#e0aaff" stroke-width="1.2"/><path d="M18 11 C20 15 24 18 23 24 C22 28 20 30 18 30 C16 30 14 28 13 24 C12 19 16 15 18 11 Z" fill="#00e5ff" opacity="0.88"/><circle cx="18" cy="24" r="3.5" fill="#ffffff"/></svg>`;
+          const totalCells = 100;
           let cellsHtml = '';
           for (let i = 0; i < totalCells; i++) {
             const item = displayList[i];
@@ -4386,15 +4613,16 @@
                   <img src="${iconSrc}" alt="" style="width:76%;height:76%;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 0 5px ${item.color || '#00e5ff'});">
                   ${isEq ? '<span class="sl-cell-eq">EQ</span>' : ''}
                 </div>`;
-            } else if (item.cat === 'potion' || item.cat === 'core') {
+            } else if (item.cat === 'potion' || item.cat === 'core' || item.cat === 'shard') {
               const isSel = i === selectedBagIdx;
               const cEl = item.imgId ? document.getElementById(item.imgId) : null;
               const cSrc = cEl && cEl.getAttribute('src') ? cEl.src : '';
               cellsHtml += `
                 <div class="sl-inv-cell ${isSel ? 'selected' : ''}" data-bag-slot="${i}" title="${item.name} (จำนวน ${item.count})">
-                  <span class="sl-cell-rank" style="background:${item.rankColor};">${item.rank}</span>
+                  <span class="sl-cell-rank" style="background:${item.rankColor};color:${item.isSoulFlame ? '#fff' : '#040814'};">${item.rank}</span>
                   <span style="position:absolute;top:1px;right:2px;font-size:8.5px;font-weight:900;color:#ffffff;background:rgba(4,8,20,0.85);border:1px solid ${item.rankColor};padding:0 3px;border-radius:3px;line-height:1.15;text-shadow:0 0 4px #000;">${item.count}</span>
-                  ${cSrc ? `<img src="${cSrc}" alt="" style="width:78%;height:78%;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 0 6px ${item.rankColor});">` : `<span style="font-size:20px;filter:drop-shadow(0 0 8px ${item.rankColor});">${item.emoji}</span>`}
+                  ${item.isSoulFlame ? soulSvg : (cSrc ? `<img src="${cSrc}" alt="" style="width:78%;height:78%;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 0 6px ${item.rankColor});">` : `<span style="font-size:20px;filter:drop-shadow(0 0 8px ${item.rankColor});">${item.emoji}</span>`)}
+                  ${item.subTag ? `<span style="position:absolute;bottom:1px;left:2px;right:2px;font-size:6.5px;font-weight:800;color:#eaddff;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 0 3px #000;">${item.subTag}</span>` : ''}
                 </div>`;
             }
           }
