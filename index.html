@@ -2281,26 +2281,41 @@
                   });
                 }
               }
-              // 2. Debounce frequent localStorage writes during combat so Auto-Save never stutters frames
+                            // 2. Debounce frequent localStorage writes during combat + Immediate Flush on Exit/Manual Save
               try {
                 const origSet = Storage.prototype.setItem;
                 let saveTimer = null, pendingKey = null, pendingVal = null;
+
+                window.flushPendingSave = function(forceKey, forceVal) {
+                  if (saveTimer) {
+                    clearTimeout(saveTimer);
+                    saveTimer = null;
+                  }
+                  const k = forceKey || pendingKey;
+                  const v = forceVal !== undefined ? forceVal : pendingVal;
+                  if (k && v !== null && v !== undefined) {
+                    try {
+                      origSet.call(localStorage, k, v);
+                      origSet.call(localStorage, k + '_backup', v); // สำรองเซฟอีกชุดป้องกันข้อมูลพัง
+                    } catch (_) {}
+                    pendingKey = null;
+                    pendingVal = null;
+                  }
+                };
+
                 Storage.prototype.setItem = function(k, v) {
-                  if (window.perfMode && k === 'solo_ro_save_slots_v1') {
-                    pendingKey = k; pendingVal = v;
+                  if (window.perfMode && k === 'solo_ro_save_slots_v1' && !window._forceImmediateSave) {
+                    pendingKey = k;
+                    pendingVal = v;
                     if (!saveTimer) {
                       saveTimer = setTimeout(() => {
-                        saveTimer = null;
-                        try { origSet.call(localStorage, pendingKey, pendingVal); } catch(_){}
-                      }, 2500);
+                        window.flushPendingSave();
+                      }, 2000);
                     }
                     return;
                   }
                   return origSet.call(this, k, v);
                 };
-                window.addEventListener('pagehide', () => {
-                  if (pendingKey && pendingVal) { try { origSet.call(localStorage, pendingKey, pendingVal); } catch(_){} }
-                });
               } catch (_) {}
 
               const pBtn = document.getElementById('btnTogglePerf');
@@ -6085,18 +6100,52 @@
       // ============================================================================
       // SYSTEM SAVE & LOAD MANAGER (3 SLOTS + AUTO-SAVE SLOT 1 + BASE64 SAVE CODE)
       // ============================================================================
-      const SAVE_STORAGE_KEY = 'solo_ro_save_slots_v1';
+     const SAVE_STORAGE_KEY = 'solo_ro_save_slots_v1';
       let memorySaveSlots = [null, null, null];
-      try {
-        const raw = localStorage.getItem(SAVE_STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed) && parsed.length === 3) memorySaveSlots = parsed;
-        }
-      } catch (_) {}
 
-      function persistSlots() {
-        try { localStorage.setItem(SAVE_STORAGE_KEY, JSON.stringify(memorySaveSlots)); } catch (_) {}
+      // โหลดเซฟอย่างปลอดภัย พร้อมระบบกู้คืนจาก _backup อัตโนมัติหากเซฟหลักมีปัญหา
+      (function loadSavedSlotsSafely() {
+        const tryParseSlots = (rawStr) => {
+          if (!rawStr) return null;
+          try {
+            const parsed = JSON.parse(rawStr);
+            if (Array.isArray(parsed) && parsed.length === 3) return parsed;
+          } catch (_) {}
+          return null;
+        };
+        try {
+          const primary = tryParseSlots(localStorage.getItem(SAVE_STORAGE_KEY));
+          if (primary) {
+            memorySaveSlots = primary;
+          } else {
+            const backup = tryParseSlots(localStorage.getItem(SAVE_STORAGE_KEY + '_backup'));
+            if (backup) {
+              memorySaveSlots = backup;
+              localStorage.setItem(SAVE_STORAGE_KEY, JSON.stringify(backup));
+            }
+          }
+        } catch (_) {}
+      })();
+
+      // บันทึกลง LocalStorage (รองรับโหมด forceImmediate สำหรับเซฟทันทีโดยไม่ติดหน่วงเวลา)
+      function persistSlots(forceImmediate = false) {
+        try {
+          const serialized = JSON.stringify(memorySaveSlots);
+          if (!serialized || serialized === '[null,null,null]') {
+            // กรณีลบตัวละครทั้งหมด ให้เขียนตรงทันที
+            if (typeof window.flushPendingSave === 'function') {
+              window.flushPendingSave(SAVE_STORAGE_KEY, serialized);
+            } else {
+              localStorage.setItem(SAVE_STORAGE_KEY, serialized);
+            }
+            return;
+          }
+          if (forceImmediate && typeof window.flushPendingSave === 'function') {
+            window.flushPendingSave(SAVE_STORAGE_KEY, serialized);
+          } else {
+            localStorage.setItem(SAVE_STORAGE_KEY, serialized);
+          }
+        } catch (_) {}
       }
 
       function createSavePayload() {
@@ -6142,9 +6191,21 @@
           }))
         };
       }
-      window.addEventListener('pagehide', triggerAutoSaveSlot1);
+
+      // ฟังก์ชันบังคับเซฟทันทีเมื่อผู้เล่นสลับแอป รีเฟรช หรือปิดหน้าเว็บ
+      function forceImmediateAutoSave() {
+        if (!gameStarted) {
+          if (typeof window.flushPendingSave === 'function') window.flushPendingSave();
+          return;
+        }
+        memorySaveSlots[activeCharSlot] = createSavePayload();
+        persistSlots(true);
+      }
+
+      window.addEventListener('pagehide', forceImmediateAutoSave);
+      window.addEventListener('beforeunload', forceImmediateAutoSave);
       document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'hidden') triggerAutoSaveSlot1();
+        if (document.visibilityState === 'hidden') forceImmediateAutoSave();
       });
 
       function applySavePayload(data) {
