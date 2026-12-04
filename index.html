@@ -2385,8 +2385,8 @@
                 </div>
               </div>
               <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;">
-                <img id="unarmedHeroSheetImg" src="assets/unarmedHeroSheet.png" style="width:100%;height:40px;object-fit:contain;image-rendering:pixelated;background:rgba(4,9,20,0.85);border-radius:4px;border:1px solid var(--sys-cyan);">
-                <img id="kasakaHeroSheetImg" src="assets/kasakaHeroSheet.png" style="display:none;">
+                <img id="unarmedHeroSheetImg" src="assets/unarmedHeroSheet.webp" style="width:100%;height:40px;object-fit:contain;image-rendering:pixelated;background:rgba(4,9,20,0.85);border-radius:4px;border:1px solid var(--sys-cyan);">
+                <img id="kasakaHeroSheetImg" src="assets/kasakaHeroSheet.webp" style="display:none;">
               </div>
             </div>
 
@@ -2427,9 +2427,9 @@
                 </select>
               </div>
               <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;background:rgba(15,28,55,0.75);padding:4px 6px;border-radius:5px;">
-                <img id="townPlazaCleanMapImg" src="assets/townPlazaClean.jpeg" style="width:44px;height:32px;object-fit:cover;border-radius:4px;border:1px solid var(--sys-cyan);">
-                <img id="goblinCaveMapImg" src="assets/goblinCaveMap.jpeg" style="width:44px;height:32px;object-fit:cover;border-radius:4px;border:1px solid var(--gold);">
-                <img id="subwayMapImg" src="assets/subwayMap.jpeg" style="width:44px;height:32px;object-fit:cover;border-radius:4px;border:1px solid var(--sys-cyan);">
+                <img id="townPlazaCleanMapImg" src="assets/townPlazaClean.webp" style="width:44px;height:32px;object-fit:cover;border-radius:4px;border:1px solid var(--sys-cyan);">
+                <img id="goblinCaveMapImg" src="assets/goblinCaveMap.webp" style="width:44px;height:32px;object-fit:cover;border-radius:4px;border:1px solid var(--gold);">
+                <img id="subwayMapImg" src="assets/subwayMap.webp" style="width:44px;height:32px;object-fit:cover;border-radius:4px;border:1px solid var(--sys-cyan);">
                 <img src="" style="display:none;">
                 <img src="" style="display:none;">
                 <img src="" style="display:none;">
@@ -2473,7 +2473,7 @@
                 </div>
                 <div style="display:flex;flex-direction:column;gap:2px;">
                   <span style="font-size:9px;color:var(--danger);font-weight:700;">🐺 หมาป่าเขี้ยวเหล็ก (5 เฟรม)</span>
-                  <img id="lycanSheetImg" src="assets/lycan.png" style="width:100%;height:34px;object-fit:contain;image-rendering:pixelated;background:rgba(4,9,20,0.85);border-radius:4px;">
+                  <img id="lycanSheetImg" src="assets/lycan.webp" style="width:100%;height:34px;object-fit:contain;image-rendering:pixelated;background:rgba(4,9,20,0.85);border-radius:4px;">
                 </div>
                 <div style="display:flex;flex-direction:column;gap:2px;">
                   <span style="font-size:9px;color:var(--shadow-purple);font-weight:700;">🌑 เงาหมาป่าเขี้ยวเหล็ก (5 เฟรม)</span>
@@ -3012,8 +3012,9 @@
           }
         }
       }
-      function getWorldW() { return currentGate.id === 'castle' ? 1840 : 920; }
-      function getWorldH() { return currentGate.id === 'castle' ? 1080 : 540; }
+            function isLargeMapGate(gid) { const g = gid || currentGate.id; return g === 'castle' || g === 'highorc'; }
+      function getWorldW() { return isLargeMapGate() ? 1840 : 920; }
+      function getWorldH() { return isLargeMapGate() ? 1080 : 540; }
       function getCamX() {
         const maxCamX = Math.max(0, getWorldW() - viewW);
         return maxCamX > 0 ? Math.max(0, Math.min(maxCamX, player.x - viewW / 2)) : 0;
@@ -3023,10 +3024,12 @@
         return maxCamY > 0 ? Math.max(0, Math.min(maxCamY, player.y - viewH / 2)) : 0;
       }
       function getEntrancePortal() {
+        if (currentGate.id === 'highorc') return { x: 212, y: 835, radius: 54 };
         if (currentGate.id === 'castle') return { x: 268, y: 848, radius: 52 };
         return currentGate.id === 'subway' ? { x: 248, y: 312, radius: 46 } : ENTRANCE_PORTAL;
       }
       function getExitPortal() {
+        if (currentGate.id === 'highorc') return { x: 1628, y: 745, radius: 58 };
         if (currentGate.id === 'castle') return { x: 1642, y: 200, radius: 58 };
         return currentGate.id === 'subway' ? { x: 798, y: 148, radius: 52 } : EXIT_PORTAL;
       }
@@ -3038,6 +3041,11 @@
         [480, 760], [660, 610], [920, 490],
         [680, 340], [1160, 470], [1380, 700]
       ];
+      const HIGHORC_WAYPOINTS = [
+        [560, 730], [760, 610], [940, 560],
+        [680, 430], [1120, 520], [1260, 670]
+      ];
+
       const dungeonRun = { waveTotal: 6, waveKilled: 0, bossSpawned: false, bossKilled: false, exitOpen: false };
 
       function updateZonePlaqueProgress() {
@@ -3078,10 +3086,10 @@
           }
           return;
         }
-        const wpList = currentGate.id === 'castle' ? SPIDER_WAYPOINTS : CAVE_WAYPOINTS;
+                const wpList = currentGate.id === 'highorc' ? HIGHORC_WAYPOINTS : (currentGate.id === 'castle' ? SPIDER_WAYPOINTS : CAVE_WAYPOINTS);
         const wp = wpList[idx % wpList.length];
-        const x = isBoss ? (currentGate.id === 'castle' ? 1460 : 690) : (wp[0] + (Math.random() * 26 - 13));
-        const y = isBoss ? (currentGate.id === 'castle' ? 290 : 205) : (wp[1] + (Math.random() * 22 - 11));
+        const x = isBoss ? (isLargeMapGate() ? 1480 : 690) : (wp[0] + (Math.random() * 26 - 13));
+        const y = isBoss ? (isLargeMapGate() ? 295 : 205) : (wp[1] + (Math.random() * 22 - 11));
         const d = currentDifficulty || DIFFICULTIES.easy;
 
         if (isBoss) {
@@ -3665,7 +3673,7 @@
               // Spawn exactly the 4 High Orc Generals + Boss Kargalgan (5 enemies total)
               monsters.length = 0;
               const d = currentDifficulty || DIFFICULTIES.easy;
-              const pos = [[410, 330], [500, 260], [560, 355], [615, 225]];
+                            const pos = [[1050, 420], [1280, 520], [1160, 470], [1390, 575]];
               HO_F2_GENS.forEach((g, idx) => {
                 monsters.push({
                   x: pos[idx][0], y: pos[idx][1], name: g.name,
@@ -3683,7 +3691,7 @@
               dungeonRun._ho2Setup = true;
               const b = HO_F2_BOSS;
               monsters.push({
-                x: 705, y: 205, name: `${b.name} [${d.label}]`,
+                                x: 1480, y: 295, name: `${b.name} [${d.label}]`,
                 hp: Math.round(b.hp * d.hpMult), maxHp: Math.round(b.hp * d.hpMult),
                 atk: Math.round(b.atk * d.atkMult), exp: Math.round(b.exp * d.rewardMult), gold: Math.round(b.gold * d.rewardMult),
                 color: b.color, size: b.size, armored: true, isBoss: true, dropWeapon: b.dropWeapon, shadowName: b.shadowName,
@@ -4800,7 +4808,7 @@
                 ` : `
                   <button type="button" class="ro-btn-primary" id="itemModalActionBtn" style="flex:1;background:${isEquipped ? 'linear-gradient(90deg,#ff1744,#c62828)' : 'linear-gradient(90deg,#00b0ff,#7c4dff)'};">${isEquipped ? '🫳 ถอดอุปกรณ์' : '🗡️ สวมใส่'}</button>
                 `}
-                <button type="button" class="ro-btn-primary" id="itemModalSellBtn" style="flex:0.85;padding:6px 4px !important;font-size:9.5px !important;background:linear-gradient(90deg,#f59e0b,#b45309);border-color:var(--gold);">🪙 ขาย (+${item.sellGold || 25}G)</button>
+                                <button type="button" class="ro-btn-primary" id="itemModalSellBtn" style="flex:0.85;padding:6px 4px !important;font-size:9.5px !important;background:${isEquipped ? 'rgba(71,85,105,0.65)' : 'linear-gradient(90deg,#f59e0b,#b45309)'};border-color:${isEquipped ? 'var(--muted)' : 'var(--gold)'};opacity:${isEquipped ? '0.6' : '1'};">${isEquipped ? '🔒 ถอดก่อนขาย' : `🪙 ขาย (+${item.sellGold || 25}G)`}</button>
               </div>`;
             modal.style.display = 'flex';
             document.getElementById('closeItemDetailModalBtn').onclick = () => { modal.style.display = 'none'; };
@@ -4815,10 +4823,10 @@
               };
             }
             document.getElementById('itemModalSellBtn').onclick = () => {
-              if (inL) player.accLeft = null;
-              if (inR) player.accRight = null;
-              if (!isAcc && isEquipped) { player.equippedWeapon = UNARMED_WEAPON; activateEmbeddedHeroSheet('unarmed'); }
-              if (window.syncAccSlotsUI) window.syncAccSlotsUI();
+              if (isEquipped) {
+                showSystemPopup('🔒 ไม่สามารถขายขณะสวมใส่!', 'กรุณากดถอดอุปกรณ์ชิ้นนี้ออกก่อนจึงจะสามารถขายได้');
+                return;
+              }
               const rIdx = inventory.findIndex(w => w.uid === item.uid);
               if (rIdx !== -1) inventory.splice(rIdx, 1);
               player.gold += (item.sellGold || 25);
@@ -4835,7 +4843,7 @@
               : (activeBagFilter === 'potion' ? '🧪 ยังไม่มีไอเทมยา/มานา (ปลดล็อกโพชั่นระบบเมื่อถึง Lv.2)' : '✊ ช่องเก็บของว่างเปล่า • ซื้ออาวุธจากพ่อค้าในเมือง หรือล่าจากมอนสเตอร์และบอส!');
             detailEl.innerHTML = `<div style="font-size:9.5px;color:#cbd5e1;width:100%;text-align:center;">${emptyMsg}</div>`;
           } else if (selItem.cat === 'weapon') {
-            const isSelEq = player.equippedWeapon.uid === selItem.uid;
+                        const isSelEq = player.equippedWeapon.uid === selItem.uid || (player.accLeft && player.accLeft.uid === selItem.uid) || (player.accRight && player.accRight.uid === selItem.uid);
             detailEl.innerHTML = `
               <div style="min-width:0;flex:1;">
                 <div style="display:flex;align-items:center;gap:5px;">
@@ -4848,8 +4856,8 @@
                 <button type="button" class="shop-action-btn ${isSelEq ? 'equipped-btn' : ''}" id="slInvEquipDetailBtn" style="font-size:9px;padding:4px 7px;">
                   ${isSelEq ? '🫳 ถอด' : '🗡️ สวมใส่'}
                 </button>
-                <button type="button" class="shop-action-btn" id="slInvQuickSellWpnBtn" style="font-size:9px;padding:4px 7px;border-color:var(--gold);color:var(--gold);">
-                  🪙 ขาย (+${selItem.sellGold}G)
+                <button type="button" class="shop-action-btn" id="slInvQuickSellWpnBtn" style="font-size:9px;padding:4px 7px;border-color:${isSelEq ? 'var(--muted)' : 'var(--gold)'};color:${isSelEq ? 'var(--muted)' : 'var(--gold)'};opacity:${isSelEq ? '0.55' : '1'};">
+                  ${isSelEq ? '🔒 สวมใส่อยู่' : `🪙 ขาย (+${selItem.sellGold}G)`}
                 </button>
               </div>`;
             const eqBtn = document.getElementById('slInvEquipDetailBtn');
@@ -4857,17 +4865,16 @@
             const qsWpnBtn = document.getElementById('slInvQuickSellWpnBtn');
             if (qsWpnBtn) qsWpnBtn.addEventListener('click', () => {
               if (isSelEq) {
-                player.equippedWeapon = UNARMED_WEAPON;
-                activateEmbeddedHeroSheet('unarmed');
+                showSystemPopup('🔒 ไม่สามารถขายขณะสวมใส่!', 'กรุณากดปุ่ม "🫳 ถอด" ก่อนจึงจะสามารถขายได้');
+                return;
               }
               inventory.splice(selItem.invIdx, 1);
               player.gold += (selItem.sellGold || 25);
               addFloatingText(player.x, player.y - 26, `+${selItem.sellGold}G (ขายด่วน)!`, '#ffd54f', 13, true);
-              addLog(`🪙 [QUICK SELL] ขายอาวุธ "${selItem.name}" ได้รับ +${selItem.sellGold} Gold!`, 'loot');
-              syncPaperdollUI();
-              renderShop();
-              updateUI();
+              addLog(`🪙 [QUICK SELL] ขาย "${selItem.name}" ได้รับ +${selItem.sellGold} Gold!`, 'loot');
+              syncPaperdollUI(); renderShop(); updateUI();
             });
+
           } else if (selItem.cat === 'potion') {
             detailEl.innerHTML = `
               <div style="min-width:0;flex:1;">
@@ -4971,7 +4978,8 @@
             sellEl.innerHTML = `<div style="text-align:center;padding:8px;color:var(--muted);font-size:10px;border:1px dashed rgba(255,213,79,0.3);border-radius:6px;">ไม่มีอาวุธในกระเป๋าสำหรับขาย</div>`;
           } else {
             sellEl.innerHTML = inventory.map((item, idx) => {
-              const isEq = player.equippedWeapon.uid === item.uid;
+                            const isEq = player.equippedWeapon.uid === item.uid || (player.accLeft && player.accLeft.uid === item.uid) || (player.accRight && player.accRight.uid === item.uid);
+
               return `
                 <div class="weapon-card" style="border-color:${item.rankColor};">
                   <div>
@@ -4990,7 +4998,8 @@
               btn.addEventListener('click', () => {
                 const idx = parseInt(btn.getAttribute('data-npc-sell'), 10);
                 const item = inventory[idx];
-                if (!item || player.equippedWeapon.uid === item.uid) return;
+                                if (!item || player.equippedWeapon.uid === item.uid || (player.accLeft && player.accLeft.uid === item.uid) || (player.accRight && player.accRight.uid === item.uid)) return;
+
                 inventory.splice(idx, 1);
                 player.gold += item.sellGold;
                 addLog(`🪙 [NPC SHOP] ขาย "${item.name}" ให้พ่อค้า ได้รับ +${item.sellGold} Gold`, 'loot');
@@ -7135,29 +7144,25 @@
         if (!heroImg) return;
         const applyHero = () => {
           if (heroImg.naturalWidth > 0) {
-            const c = document.createElement('canvas');
-            if (heroImg.naturalWidth === 5 * heroImg.naturalHeight && heroImg.naturalHeight >= 104) {
-              c.width = heroImg.naturalWidth;
-              c.height = heroImg.naturalHeight;
-              const cx = c.getContext('2d');
-              cx.imageSmoothingEnabled = false;
-              cx.drawImage(heroImg, 0, 0);
-            } else {
-              c.width = 520;
-              c.height = 104;
-              const cx = c.getContext('2d');
-              cx.imageSmoothingEnabled = false;
-              const fw = heroImg.naturalWidth / 5;
-              const fh = heroImg.naturalHeight;
-              const sc = 81 / fh;
-              const dw = Math.round(fw * sc);
-              const dh = Math.round(fh * sc);
-              for (let i = 0; i < 5; i++) {
-                const dx = i * 104 + Math.round((104 - dw) / 2);
-                const dy = 100 - dh;
-                cx.drawImage(heroImg, i * fw, 0, fw, fh, dx, dy, dw, dh);
-              }
+                        const c = document.createElement('canvas');
+            const cellH = Math.max(104, heroImg.naturalHeight);
+            const cellW = cellH;
+            c.width = cellW * 5;
+            c.height = cellH;
+            const cx = c.getContext('2d');
+            cx.imageSmoothingEnabled = true;
+            cx.imageSmoothingQuality = 'high';
+            const fw = heroImg.naturalWidth / 5;
+            const fh = heroImg.naturalHeight;
+            const sc = (cellH * 0.78) / fh;
+            const dw = Math.round(fw * sc);
+            const dh = Math.round(fh * sc);
+            for (let i = 0; i < 5; i++) {
+              const dx = i * cellW + Math.round((cellW - dw) / 2);
+              const dy = Math.round(cellH * 0.96) - dh;
+              cx.drawImage(heroImg, i * fw, 0, fw, fh, dx, dy, dw, dh);
             }
+
             customAssets.playerRawImg = heroImg;
             customAssets.playerCanvas = c;
             customAssets.playerMode = 'sheet5';
@@ -7388,7 +7393,9 @@
         targetCtx.save();
         targetCtx.translate(cx, cy - bob);
         targetCtx.scale(facing || 1, 1);
-        targetCtx.imageSmoothingEnabled = false;
+                targetCtx.imageSmoothingEnabled = true;
+        targetCtx.imageSmoothingQuality = 'high';
+
         if (player.jobIndex > 0) {
           targetCtx.shadowColor = (JOB_TIERS[player.jobIndex] || JOB_TIERS[0]).color;
           targetCtx.shadowBlur = Math.min(22, player.jobIndex * 2.4);
@@ -7625,8 +7632,18 @@
       const hudPortraitCanvas = document.getElementById('hudPortraitCanvas');
       const hudPortraitCtx = hudPortraitCanvas ? hudPortraitCanvas.getContext('2d') : null;
 
-      document.body.insertAdjacentHTML('beforeend', '<img id="spiderCaveMapImg" src="assets/map_spider.jpeg" style="display:none;">');
+            document.body.insertAdjacentHTML('beforeend', `
+        <img id="spiderCaveMapImg" src="assets/map_spider.webp" style="display:none;">
+        <img id="highOrcMapImg" src="assets/highorcMap.webp" style="display:none;">
+      `);
       const spiderCaveMapImg = document.getElementById('spiderCaveMapImg');
+      const highOrcMapImg = document.getElementById('highOrcMapImg');
+      function getLargeMapImg() {
+        if (currentGate.id === 'highorc') return (highOrcMapImg && highOrcMapImg.complete && highOrcMapImg.naturalWidth > 0) ? highOrcMapImg : null;
+        if (currentGate.id === 'castle') return (spiderCaveMapImg && spiderCaveMapImg.complete && spiderCaveMapImg.naturalWidth > 0) ? spiderCaveMapImg : null;
+        return null;
+      }
+
       const townTileTL = document.getElementById('townTileTL');
       const townTileTR = document.getElementById('townTileTR');
       const townTileBL = document.getElementById('townTileBL');
@@ -7667,15 +7684,14 @@
             miniMapCtx.fillRect(n.x * sx - 2, n.y * sy - 2, 4, 4);
           });
         } else {
-          const dMap = currentGate.id === 'castle' ? (customAssets.mapImg || (spiderCaveMapImg && spiderCaveMapImg.complete && spiderCaveMapImg.naturalWidth > 0 ? spiderCaveMapImg : null)) : getActiveDungeonMapImg();
-          if (dMap) {
-            miniMapCtx.drawImage(dMap, 0, 0, 104, 104);
-          }
-          if (currentGate.id === 'castle') {
+                    const dMap = isLargeMapGate() ? (customAssets.mapImg || getLargeMapImg()) : getActiveDungeonMapImg();
+          if (dMap) miniMapCtx.drawImage(dMap, 0, 0, 104, 104);
+          if (isLargeMapGate()) {
             miniMapCtx.strokeStyle = 'rgba(0, 229, 255, 0.85)';
             miniMapCtx.lineWidth = 1.2;
             miniMapCtx.strokeRect(getCamX() * sx, getCamY() * sy, 920 * sx, 540 * sy);
           }
+
           const ep = getEntrancePortal(), xp = getExitPortal();
           miniMapCtx.fillStyle = '#00e5ff';
           miniMapCtx.beginPath(); miniMapCtx.arc(ep.x * sx, ep.y * sy, 4, 0, Math.PI * 2); miniMapCtx.fill();
@@ -7758,9 +7774,10 @@
         ctx.translate(-camX, -camY);
 
         // 1. Draw Custom Uploaded Map, Clean Town Plaza Artwork, Goblin Cave / Subway / Giant Spider Cave Artwork, or Cached Floor
-        const defaultZoneImg = currentGate.isTown
+                const defaultZoneImg = currentGate.isTown
           ? (townPlazaCleanMapImg && townPlazaCleanMapImg.complete && townPlazaCleanMapImg.naturalWidth > 0 ? townPlazaCleanMapImg : null)
-          : (currentGate.id === 'castle' ? (spiderCaveMapImg && spiderCaveMapImg.complete && spiderCaveMapImg.naturalWidth > 0 ? spiderCaveMapImg : null) : getActiveDungeonMapImg());
+          : (isLargeMapGate() ? getLargeMapImg() : getActiveDungeonMapImg());
+
         const activeBgImg = customAssets.mapImg || defaultZoneImg;
         if (activeBgImg) {
           ctx.save();
