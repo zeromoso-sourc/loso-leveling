@@ -422,6 +422,19 @@
       box-shadow: 0 0 16px rgba(213, 0, 249, 0.8), 0 0 8px rgba(0, 229, 255, 0.5), inset 0 0 10px rgba(0, 229, 255, 0.35);
       text-shadow: 0 0 6px #00e5ff;
     }
+        .rad-mini-arise-btn {
+      position: absolute; bottom: calc(12% + 22px); left: 50%; transform: translateX(-50%);
+      width: 48px; height: 48px; border-radius: 50%; z-index: 52;
+      border: 1.8px solid #d500f9;
+      background: radial-gradient(circle at 50% 35%, rgba(46, 12, 78, 0.95), rgba(12, 4, 24, 0.98));
+      box-shadow: 0 0 16px rgba(213, 0, 249, 0.55), inset 0 0 10px rgba(179, 136, 255, 0.3);
+      color: #ffffff; font: inherit; font-size: 7.5px; font-weight: 900;
+      display: none; flex-direction: column; align-items: center; justify-content: center;
+      line-height: 1.1; cursor: pointer; pointer-events: auto; padding: 2px; text-align: center;
+      transition: all 0.15s ease;
+    }
+    .rad-mini-arise-btn:active { transform: translateX(-50%) scale(0.92); }
+
     .rad-joy-btn {
       position: absolute; bottom: calc(12% + 186px); left: 20px; z-index: 11;
       width: 47px; height: 47px; border-radius: 50%;
@@ -1769,6 +1782,15 @@
             <span class="joy-dir-hint right">▶</span>
             <div class="joy-knob" id="joyKnob"></div>
           </div>
+          </div>
+
+          <!-- ปุ่มลัดปลุกเงาทั้งหมดตรงกลางล่างจอ (แสดงเฉพาะเวลากดย่อหน้าต่าง) -->
+          <button type="button" class="rad-mini-arise-btn" id="midQuickAriseBtn" title="ปลุกทหารเงาทั้งหมด">
+            <span style="font-size:12px;">🔮</span>
+            <span>ปลุกเงา<br>ทั้งหมด</span>
+          </button>
+
+          <div class="mobile-thumb-actions">
 
           <div class="mobile-thumb-actions">
             <button type="button" class="rad-skill-btn s-pos-1 locked-skill" id="potionBtn" title="System Potion (ปลดล็อก Lv.2)">
@@ -3991,7 +4013,7 @@
             mBtn.style.cssText = 'font:inherit;font-size:10px;font-weight:900;padding:2px 8px;border-radius:6px;border:1.2px solid var(--shadow-purple);background:rgba(101,31,255,0.32);color:#eaddff;cursor:pointer;box-shadow:0 0 8px rgba(179,136,255,0.45);';
             mBtn.textContent = '➖ ย่อ';
             mBtn.title = 'ย่อหน้าต่างปลุกเงาทหารไว้ใต้ปุ่มเมนู';
-            mBtn.addEventListener('click', () => {
+                        mBtn.addEventListener('click', () => {
               ariseMinimized = true;
               updateAriseBanner();
             });
@@ -4003,16 +4025,25 @@
               updateAriseBanner();
             });
           }
+          const midBtn = document.getElementById('midQuickAriseBtn');
+          if (midBtn && !midBtn._hasClick) {
+            midBtn._hasClick = true;
+            midBtn.addEventListener('click', () => triggerArise());
+          }
         }
 
         const canArise = isAriseUnlocked() && corpses.length > 0 && (shadows.length < getShadowCap() || corpses.some(c => shadows.filter(s => s.name === c.name).length >= getShadowMaxPerType(c)));
+        const midAriseBtn = document.getElementById('midQuickAriseBtn');
+
         if (canArise) {
           if (ariseMinimized) {
             banner.classList.remove('show');
             if (restoreBtn) restoreBtn.style.display = 'block';
+            if (midAriseBtn) midAriseBtn.style.display = 'flex'; // แสดงปุ่มปลุกเงาทั้งหมดตรงกลางล่าง
           } else {
             banner.classList.add('show');
             if (restoreBtn) restoreBtn.style.display = 'none';
+            if (midAriseBtn) midAriseBtn.style.display = 'none'; // ซ่อนเมื่อเปิดหน้าต่างใหญ่
           }
           if (listEl) {
             listEl.innerHTML = corpses
@@ -4039,8 +4070,10 @@
         } else {
           banner.classList.remove('show');
           if (restoreBtn) restoreBtn.style.display = 'none';
+          if (midAriseBtn) midAriseBtn.style.display = 'none';
           if (listEl) listEl.innerHTML = '';
         }
+
       }
 
       // RENDER UI PANELS
