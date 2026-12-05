@@ -399,10 +399,10 @@
       box-shadow: 0 0 12px rgba(0, 229, 255, 0.35);
       overflow: hidden;
     }
-    .rad-skill-btn.s-pos-1 { bottom: 8px; right: 104px; }
-    .rad-skill-btn.s-pos-2 { bottom: 58px; right: 90px; }
-    .rad-skill-btn.s-pos-3 { bottom: 96px; right: 52px; border-color: var(--shadow-purple); background: rgba(34, 14, 68, 0.92); box-shadow: 0 0 12px rgba(179, 136, 255, 0.45); }
-    .rad-skill-btn.s-pos-4 { bottom: 110px; right: 2px; }
+    .rad-skill-btn.s-pos-1 { bottom: -28px; right: 74px; }
+    .rad-skill-btn.s-pos-2 { bottom: 23px; right: 85px; }
+    .rad-skill-btn.s-pos-3 { bottom: 66px; right: 52px; border-color: var(--shadow-purple); background: rgba(34, 14, 68, 0.92); box-shadow: 0 0 12px rgba(179, 136, 255, 0.45); }
+    .rad-skill-btn.s-pos-4 { bottom: 80px; right: 2px; }
     .rad-skill-btn.locked-skill { opacity: 0.48; border-color: rgba(138, 180, 216, 0.35); cursor: not-allowed; }
     .rad-skill-btn .skill-cd-overlay { border-radius: 50%; font-size: 10px; }
     .rad-autoplay-btn {
@@ -2301,27 +2301,80 @@
                   });
                 }
               }
-                            // 2. Debounce frequent localStorage writes during combat so Auto-Save never stutters frames
+                                          // 2. Debounce frequent localStorage writes during combat + Immediate Flush & Auto-Backup
               try {
                 const origSet = Storage.prototype.setItem;
                 let saveTimer = null, pendingKey = null, pendingVal = null;
-                Storage.prototype.setItem = function(k, v) {
-                  if (window.perfMode && k === 'solo_ro_save_slots_v1') {
-                    pendingKey = k; pendingVal = v;
-                    if (!saveTimer) {
-                      saveTimer = setTimeout(() => {
-                        saveTimer = null;
-                        try { origSet.call(localStorage, pendingKey, pendingVal); } catch(_){}
-                      }, 2500);
+
+                // ตรวจสอบว่าข้อมูลเซฟถูกต้องและมีตัวละครอย่างน้อย 1 ช่อง ก่อนเขียนทับไฟล์ _backup
+                const isValidNonEmptySlots = (rawStr) => {
+                  if (!rawStr || rawStr === '[null,null,null]') return false;
+                  try {
+                    const parsed = JSON.parse(rawStr);
+                    return Array.isArray(parsed) && parsed.length === 3 && parsed.some(s => s && typeof s === 'object' && s.stats);
+                  } catch (_) {
+                    return false;
+                  }
+                };
+
+                // เขียนข้อมูลลงคีย์หลักทันที และสำรองลง _backup อัตโนมัติเมื่อข้อมูลสมบูรณ์
+                const writeImmediateWithBackup = (k, v) => {
+                  if (!k || typeof v !== 'string') return;
+                  try {
+                    origSet.call(localStorage, k, v);
+                    if (k === 'solo_ro_save_slots_v1' && isValidNonEmptySlots(v)) {
+                      origSet.call(localStorage, k + '_backup', v);
                     }
+                  } catch (_) {}
+                };
+
+                // ฟังก์ชันสำหรับบังคับเขียนเซฟลงเครื่องทันทีโดยไม่ติดหน่วงเวลา 2.5 วินาที
+                window.flushPendingSave = function(forceKey, forceVal) {
+                  if (saveTimer) {
+                    clearTimeout(saveTimer);
+                    saveTimer = null;
+                  }
+                  const k = forceKey || pendingKey;
+                  const v = (typeof forceVal === 'string') ? forceVal : pendingVal;
+                  pendingKey = null;
+                  pendingVal = null;
+                  if (k && typeof v === 'string') {
+                    writeImmediateWithBackup(k, v);
+                  }
+                };
+
+                Storage.prototype.setItem = function(k, v) {
+                  if (k === 'solo_ro_save_slots_v1') {
+                    const strVal = String(v);
+                    if (window.perfMode) {
+                      pendingKey = k;
+                      pendingVal = strVal;
+                      if (!saveTimer) {
+                        saveTimer = setTimeout(() => {
+                          saveTimer = null;
+                          const pk = pendingKey, pv = pendingVal;
+                          pendingKey = null;
+                          pendingVal = null;
+                          writeImmediateWithBackup(pk, pv);
+                        }, 2500);
+                      }
+                      return;
+                    }
+                    writeImmediateWithBackup(k, strVal);
                     return;
                   }
                   return origSet.call(this, k, v);
                 };
-                window.addEventListener('pagehide', () => {
-                  if (pendingKey && pendingVal) { try { origSet.call(localStorage, pendingKey, pendingVal); } catch(_){} }
+
+                // ดักจับทุกเหตุการณ์ที่ผู้เล่นสลับแอป ย่อหน้าจอ หรือปัดปิดแท็บกระทันหันบนมือถือ
+                window.addEventListener('pagehide', () => window.flushPendingSave());
+                window.addEventListener('beforeunload', () => window.flushPendingSave());
+                window.addEventListener('blur', () => window.flushPendingSave());
+                document.addEventListener('visibilitychange', () => {
+                  if (document.visibilityState === 'hidden') window.flushPendingSave();
                 });
               } catch (_) {}
+
 
               const pBtn = document.getElementById('btnTogglePerf');
               const pVal = document.getElementById('valSetPerf');
@@ -4936,7 +4989,7 @@
               renderShop();
               updateUI();
             });
-          } else if (selItem.cat === 'core') {
+                    } else if (selItem.cat === 'core') {
             const corePrice = selItem.coreType === 'high' ? 120 : (selItem.coreType === 'mid' ? 45 : 15);
             detailEl.innerHTML = `
               <div style="min-width:0;flex:1;">
@@ -4953,7 +5006,7 @@
             const goShBtn = document.getElementById('slInvGoShadowBtn');
             if (goShBtn) goShBtn.addEventListener('click', () => openSystemTab('shadowTab'));
             const sCoreBtn = document.getElementById('slInvSellCoreBtn');
-            if (sCoreBtn) sCoreBtn.addEventListener('click', () => {
+                        if (sCoreBtn) sCoreBtn.addEventListener('click', () => {
               if ((player.cores[selItem.coreType] || 0) <= 0) return;
               player.cores[selItem.coreType] -= 1;
               player.gold += corePrice;
@@ -4963,10 +5016,25 @@
               renderShop();
               updateUI();
             });
+          } else if (selItem.cat === 'shard') {
+            detailEl.innerHTML = `
+              <div style="min-width:0;flex:1;">
+                <div style="display:flex;align-items:center;gap:5px;">
+                  <span style="background:${selItem.rankColor};color:#ffffff;font-weight:900;font-size:8.5px;padding:1px 5px;border-radius:3px;">🔥 ${selItem.rank}</span>
+                  <strong style="font-size:10.5px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${selItem.name.replace(/^🔥\s*/, '')} (มี ${selItem.count} ชิ้น)</strong>
+                </div>
+                <div style="font-size:8.5px;color:#eaddff;margin-top:1px;">${selItem.desc}</div>
+              </div>
+              <div style="display:flex;gap:4px;flex-shrink:0;">
+                <button type="button" class="shop-action-btn" id="slInvShardGoShadowBtn" style="font-size:9px;padding:4px 8px;border-color:var(--shadow-purple);background:rgba(124,58,237,0.28);color:#ffffff;box-shadow:0 0 8px rgba(213,0,249,0.4);">🌑 อัปเงา</button>
+              </div>`;
+            const goShardShBtn = document.getElementById('slInvShardGoShadowBtn');
+            if (goShardShBtn) goShardShBtn.addEventListener('click', () => openSystemTab('shadowTab'));
           }
         }
 
         const buyEl = document.getElementById('npcBuyListContainer');
+
         if (buyEl) {
           buyEl.innerHTML = WEAPONS.map(w => `
             <div class="weapon-card">
